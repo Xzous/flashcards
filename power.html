@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Power Systems — Flashcards</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--accent:#38bdf8;--good:#34d399;--bad:#f87171;--text:#e2e8f0;--muted:#94a3b8;--border:#334155}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;padding:10px 10px 40px}
+.back{display:flex;align-items:center;color:var(--accent);text-decoration:none;font-size:.9rem;min-height:44px;padding:8px 0;margin-bottom:4px}
+h1{text-align:center;color:var(--accent);font-size:1.1rem;font-weight:700;margin-bottom:12px;line-height:1.35;padding:0 4px}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.sb{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 12px;text-align:center;min-width:62px}
+.sb .v{font-size:1.25rem;font-weight:700;color:var(--accent)}
+.sb .l{font-size:.62rem;color:var(--muted);text-transform:uppercase}
+.fc{background:var(--card);border:1px solid var(--border);border-radius:12px;max-width:700px;margin:0 auto 12px;padding:15px}
+.cn{font-size:.7rem;color:var(--muted);margin-bottom:8px}
+.q{font-size:1rem;line-height:1.6;margin-bottom:15px}
+.choices{display:flex;flex-direction:column;gap:10px}
+.ch{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:13px 13px;cursor:pointer;font-size:1rem;line-height:1.45;touch-action:manipulation;user-select:none;min-height:44px;display:flex;align-items:center}
+.ch:active:not(.disabled){border-color:var(--accent);background:#162a38}
+.ch.correct{border-color:var(--good);background:#0d2e20;color:var(--good)}
+.ch.wrong{border-color:var(--bad);background:#2e0d0d;color:var(--bad)}
+.ch.disabled{cursor:default}
+.exp{margin-top:13px;padding:11px;background:#0d1f35;border-left:3px solid var(--accent);border-radius:6px;font-size:.88rem;line-height:1.6;color:var(--muted);display:none}
+.exp.show{display:block}
+.boxes{display:flex;gap:5px;justify-content:center;margin-top:11px;flex-wrap:wrap}
+.pill{padding:3px 9px;border-radius:12px;font-size:.68rem;border:1px solid var(--border);color:var(--muted)}
+.pill.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+.btns{display:flex;gap:10px;justify-content:center;margin-top:13px}
+button{padding:12px 22px;border:none;border-radius:10px;cursor:pointer;font-size:1rem;font-weight:600;min-height:48px;touch-action:manipulation}
+#nxt{background:var(--accent);color:#0f172a;display:none;flex:1;max-width:180px}
+#rst{background:var(--border);color:var(--text)}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">‹ All Subjects</a>
+<h1>Power System Analysis — Flashcards (MCQ)</h1>
+<div class="stats" id="stats"></div>
+<div class="fc">
+  <div class="cn" id="cn"></div>
+  <div class="q" id="q"></div>
+  <div class="choices" id="choices"></div>
+  <div class="exp" id="exp"></div>
+  <div class="boxes" id="boxes"></div>
+</div>
+<div class="btns">
+  <button id="nxt">Next →</button>
+  <button id="rst">Reset</button>
+</div>
+<script>
+const SK="power_mobile_v1";const MB=5;
+const CARDS=[
+  {q:"Which type of power plant source is classified as Renewable (Non-conventional)?",choices:["Coal","Crude oil","Wind, Solar PV, biogas, geothermal, hydroelectric","Nuclear"],correct:2,exp:"Renewable/non-conventional sources include wind, solar PV, biogas, geothermal, and hydroelectric water."},
+  {q:"Which group of energy sources is classified as Non-renewable (Conventional/traditional)?",choices:["Coal, fuel, gas, crude oil, nuclear","Wind and solar only","Hydroelectric only","Geothermal and biogas"],correct:0,exp:"Non-renewable/conventional sources: coal, fuel, gas, crude oil, nuclear — cause pollution (CO2) and are widely used (>50%)."},
+  {q:"Based on usability, which is classified as a SECONDARY energy source?",choices:["Wind","Crude oil","Electricity, Petrol, Diesel, Hydrogen (after production)","Coal"],correct:2,exp:"Secondary energy = converted form of primary energy (e.g., electricity, petrol, diesel, hydrogen produced from primary sources)."},
+  {q:"Which AC distribution system has a single main feeder branching out to consumers, simple but less reliable?",choices:["Ring Main System","Radial System","Parallel System","Interconnected Distribution System"],correct:1,exp:"Radial System: single feeder, simple, but a fault causes all downstream loads to lose supply."},
+  {q:"Which distribution system has multiple feeders side-by-side, allowing load sharing and backup if one line fails?",choices:["Radial System","Ring Main System","Parallel System","Interconnected Distribution System"],correct:2,exp:"Parallel System: multiple feeders side by side, allows load sharing and backup."},
+  {q:"In which distribution system does power flow in a closed loop, allowing electricity to reach consumers from both directions?",choices:["Radial System","Ring Main System","Parallel System","Interconnected Distribution System"],correct:1,exp:"Ring Main System: closed-loop, power can reach consumers from both directions; only the faulty section is isolated."},
+  {q:"Which distribution system connects many substations together, offering high reliability and high cost, for huge cities?",choices:["Radial System","Parallel System","Ring Main System","Interconnected Distribution System"],correct:3,exp:"Interconnected Distribution System: many substations connected — highly reliable, high cost, used for large cities."},
+  {q:"True or False: The Ring Main distribution system provides better reliability at moderate cost compared to a Radial system.",choices:["True","False"],correct:0},
+  {q:"High-voltage transmission line conductors are suspended from towers primarily in order to:",choices:["Reduce conductor cost","Maintain safe, high clearance from the ground, preventing dangerous electrical arcing","Increase conductor resistance","Reduce the line's inductance"],correct:1},
+  {q:"How does a transformer transfer AC power from one circuit to another?",choices:["With a change in voltage/current levels, at a different frequency, by direct conduction","With a change in voltage/current levels, at the SAME frequency, by electromagnetic induction","Without any change in voltage or current, by direct conduction","Only with DC supply"],correct:1,exp:"A transformer transfers AC power with a change in voltage/current levels, at the same frequency, via electromagnetic induction — works only with AC."},
+  {q:"In a transformer's magnetic core, why are laminations used?",choices:["To increase eddy current losses","To reduce eddy current losses","To increase the reluctance path for flux","To increase hysteresis losses only"],correct:1,exp:"Laminations reduce eddy current losses by increasing resistance to induced currents."},
+  {q:"What is the purpose of transformer oil?",choices:["Only for cooling","Cooling, insulation, and arc quenching","Only for insulation","Only for arc quenching"],correct:1},
+  {q:"Primary EMF: E1 = 4.44·f·N1·Φmax. What does this tell us about E1 and E2?",choices:["E1 and E2 always have different flux linkages","Both E1 and E2 are produced by the same maximum flux linking both windings","E1 depends only on N1","E2 = 4.44·f·N1·Φmax"],correct:1,exp:"E1 = 4.44 f N1 Φmax and E2 = 4.44 f N2 Φmax — the same flux (Φmax) links both windings."},
+  {q:"Copper losses in a transformer (Pcu = I²R) are due to:",choices:["Core lamination thickness","Winding resistance (R1, R2), varying with load","Hysteresis in the core","Leakage flux only"],correct:1},
+  {q:"Eddy current loss (P_eddy = Ke·f²·Bmax²·t²) depends on which factors?",choices:["Frequency (squared), maximum flux density (squared), and thickness of laminations","Only the resistance of the winding","Only the supply voltage","Only the number of turns"],correct:0},
+  {q:"Hysteresis loss (P_hys = Kh·f·Bmax^n) depends on:",choices:["Frequency and maximum flux density","Winding resistance only","Load current only","Core area only"],correct:0},
+  {q:"Total core (iron) loss in a transformer equals:",choices:["P_core = P_cu + P_hys","P_core = P_hys + P_eddy","P_core = P_eddy - P_hys","P_core = P_cu × P_eddy"],correct:1},
+  {q:"Leakage flux at primary and secondary windings (X1, X2) causes:",choices:["A voltage drop: V1 = I1[R1 + jX1] + E1","An increase in core loss only","A decrease in winding resistance","No effect on terminal voltage"],correct:0},
+  {q:"The transformer turns ratio 'a' is defined as:",choices:["a = E1/E2 = N1/N2 = I1/I2","a = E1/E2 = N1/N2 = I2/I1","a = N1×N2","a = I1×I2/E1"],correct:1,exp:"a = E1/E2 = N1/N2 = I2/I1 (current ratio is inverted relative to turns ratio)."},
+  {q:"Voltage regulation (VR) of a transformer is defined as:",choices:["The ratio of input power to output power","The net change in secondary winding voltage from no-load to full-load, for the same primary voltage","The phase shift between primary and secondary voltage","The percentage of copper loss relative to core loss"],correct:1},
+  {q:"Maximum efficiency of a transformer occurs when:",choices:["Copper Loss = Core Loss, near full load","Copper Loss = 0","Core Loss = 0","Copper Loss = 2 × Core Loss"],correct:0},
+  {q:"The transformer Open Circuit (OC) Test is performed at:",choices:["The high-voltage side at rated current","The low-voltage side at rated voltage — calculates core losses (Rc, Xm) and no-load power factor","The low-voltage side to calculate copper losses","The high-voltage side to calculate leakage reactance"],correct:1},
+  {q:"The transformer Short Circuit (SC) Test is performed at:",choices:["The low-voltage side — calculates copper losses (Req) and leakage reactance (Xeq)","The high-voltage side to calculate core losses","The low-voltage side to calculate core losses only","Rated voltage on the high-voltage side"],correct:0},
+  {q:"Which of the following is NOT a required condition for parallel operation of transformers?",choices:["Same voltage ratio","Same polarity, properly connected","Same per-unit impedance for load sharing","Same kVA rating of each transformer"],correct:3,exp:"Conditions for parallel operation: same voltage ratio, same polarity, same phase sequence, and same per-unit impedance for load sharing — kVA ratings can differ."},
+  {q:"True or False: For parallel operation, having the same polarity connection is the most essential condition.",choices:["True","False"],correct:0},
+  {q:"An autotransformer differs from a two-winding transformer in that:",choices:["It has two completely separate windings","It has one winding only, part of which is common to both primary and secondary — NOT electrically isolated","It cannot step voltage up or down","It only works with DC supply"],correct:1},
+  {q:"Which is an ADVANTAGE of an autotransformer vs a two-winding transformer of similar rating?",choices:["Requires MORE copper","Lower efficiency","Better voltage regulation, smaller size, less copper, and smaller exciting current","Larger size for the same rating"],correct:2},
+  {q:"Which is an application of an autotransformer?",choices:["As a starter for induction/synchronous motors","As a step-down only device for households","As a frequency converter","As a DC power supply"],correct:0},
+  {q:"In the Per Unit (P.U.) system, the Per Unit Value is defined as:",choices:["Actual Value × Base Value","Actual Value / Base Value","Base Value / Actual Value","Actual Value + Base Value"],correct:1},
+  {q:"In power systems, how many independent base quantities are typically chosen?",choices:["One (only S_base)","Two: S_base (kVA/MVA) and V_base (kV); the rest are derived","Three: S_base, V_base, and I_base","Four — all are chosen independently"],correct:1},
+  {q:"The base impedance Z_base is calculated as:",choices:["Z_base = V_base / S_base","Z_base = S_base / V_base","Z_base = V_base² / S_base","Z_base = V_base × S_base"],correct:2},
+  {q:"For a three-phase system, the base current is given by:",choices:["I_base = S_base / V_base","I_base = S_base / (√3 · V_base)","I_base = √3 · S_base / V_base","I_base = V_base / S_base"],correct:1},
+  {q:"The 'Change of Base' formula for converting per-unit impedance is:",choices:["Z_pu,new = Z_pu,old × (S_base,new/S_base,old) × (V_base,old/V_base,new)²","Z_pu,new = Z_pu,old / (S_base,new × V_base,new)","Z_pu,new = Z_pu,old + (S_base,new − S_base,old)","Z_pu,new = Z_pu,old × (V_base,new/V_base,old)"],correct:0},
+  {q:"Which is an advantage of using the Per Unit system?",choices:["Makes transformer turns ratios MORE important in calculations","Impedance values of different equipment fall in a narrow range (0.1–0.3 p.u.), reducing numerical errors","Requires √3 factors for three-phase calculations","Only works for single-phase systems"],correct:1},
+  {q:"True or False: In the per-unit system, Z_pu at single phase equals Z_pu at three phase (no factor of 3 or √3 needed).",choices:["True","False"],correct:0},
+  {q:"Power Flow (Load Flow) Analysis is used to determine:",choices:["Only the total fault current","Bus voltage magnitudes and angles, active/reactive power, line flows, and system losses","Only the transformer turns ratio","Only the generator's rated speed"],correct:1},
+  {q:"For a Slack (Swing) Bus, which quantities are KNOWN and which are calculated?",choices:["|V| and angle(δ) are known; P and Q are calculated","P and Q are known; |V| and angle are calculated","P and |V| are known; Q and angle are calculated","Only Q is known"],correct:0},
+  {q:"For a PV Bus (Generator bus), which quantities are known?",choices:["|V| and angle(δ) are known","P and Q are known","P and |V| are known; Q and angle(δ) are calculated","Only angle is known"],correct:2},
+  {q:"For a PQ Bus (Load bus), which quantities are known?",choices:["P and Q are known; |V| and angle(δ) are calculated","|V| and angle(δ) are known; P and Q are calculated","Only |V| is known","P and |V| are known"],correct:0},
+  {q:"In the Bus Admittance Matrix (Y-Bus), the diagonal elements (Yii) represent:",choices:["The negative of the line admittance between bus i and j","The sum of all admittances connected to bus i","The total system impedance","Zero, always"],correct:1},
+  {q:"In the Y-Bus matrix, the off-diagonal elements (Yij) represent:",choices:["The sum of admittances at bus i","The negative of the line admittance between bus i and j","The square of the line impedance","The bus voltage angle difference"],correct:1},
+  {q:"Which describes the Y-Bus matrix?",choices:["Dense and asymmetric, depends on bus voltages","Sparse and symmetric, depends only on network parameters, used directly in power flow equations","A 1×1 matrix regardless of system size","Only used for fault studies"],correct:1},
+  {q:"The Z-Bus (Bus Impedance Matrix) is related to the Y-Bus by:",choices:["Z-Bus = Y-Bus (identical)","Z-Bus is the inverse of Y-Bus","Z-Bus = Y-Bus transposed only","Z-Bus = 2 × Y-Bus"],correct:1},
+  {q:"The Z-Bus matrix is primarily used for:",choices:["Fault current calculation, voltage during faults, and protection studies","Calculating transformer core losses","Determining transmission tower height","Selecting conductor material"],correct:0},
+  {q:"A fault is best described as:",choices:["A normal steady-state operating condition","An abnormal condition causing high current and voltage drop","A planned maintenance outage","A condition that only occurs in DC systems"],correct:1},
+  {q:"Which type of fault is classified as a SYMMETRICAL fault and is generally the MOST SEVERE?",choices:["Single line-to-ground (L-G)","Line-to-line (L-L)","Double line-to-ground (L-L-G)","Three-phase fault"],correct:3},
+  {q:"Which faults are classified as UNSYMMETRICAL?",choices:["Only the three-phase fault","Single line-to-ground (L-G), Line-to-line (L-L), and Double line-to-ground (L-L-G)","Only line-to-line faults","None — all faults are symmetrical"],correct:1}
+];
+let bx=[],tt=0,cr=0,lx=-1,dn=false,ci=0;
+function ld(){const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);bx=d.bx||CARDS.map(()=>0);tt=d.tt||0;cr=d.cr||0;}else bx=CARDS.map(()=>0);}
+function sv(){localStorage.setItem(SK,JSON.stringify({bx,tt,cr}));}
+function pk(){const w=CARDS.map((_,i)=>Math.max(1,(MB+1)-bx[i]));const t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0){if(i===lx&&CARDS.length>1)return pk();return i;}}return 0;}
+function st(){const p=tt?Math.round(cr/tt*100):0;const m=bx.filter(b=>b>=MB).length;document.getElementById('stats').innerHTML=`<div class="sb"><div class="v">${CARDS.length}</div><div class="l">Cards</div></div><div class="sb"><div class="v">${tt}</div><div class="l">Done</div></div><div class="sb"><div class="v">${p}%</div><div class="l">Score</div></div><div class="sb"><div class="v">${m}</div><div class="l">Mastered</div></div>`;}
+function pl(i){const L=['New','L1','L2','L3','L4','Done'];document.getElementById('boxes').innerHTML=L.map((l,j)=>`<span class="pill${bx[i]===j?' on':''}">${l}</span>`).join('');}
+function rnd(){dn=false;ci=pk();lx=ci;const c=CARDS[ci];document.getElementById('cn').textContent=`Card ${ci+1} of ${CARDS.length} · Box ${bx[ci]}/${MB}`;document.getElementById('q').textContent=c.q;const ex=document.getElementById('exp');ex.textContent=c.exp||'';ex.className='exp';document.getElementById('nxt').style.display='none';const ch=document.getElementById('choices');ch.innerHTML='';c.choices.forEach((t,i)=>{const d=document.createElement('div');d.className='ch';d.textContent=String.fromCharCode(65+i)+'. '+t;d.addEventListener('click',()=>ans(i));ch.appendChild(d);});pl(ci);st();}
+function ans(s){if(dn)return;dn=true;const c=CARDS[ci];document.querySelectorAll('.ch').forEach((el,i)=>{el.classList.add('disabled');if(i===c.correct)el.classList.add('correct');else if(i===s)el.classList.add('wrong');});tt++;if(s===c.correct){cr++;bx[ci]=Math.min(MB,bx[ci]+1);}else bx[ci]=0;sv();document.getElementById('exp').classList.add('show');document.getElementById('nxt').style.display='flex';pl(ci);st();}
+document.getElementById('nxt').addEventListener('click',rnd);
+document.getElementById('rst').addEventListener('click',()=>{if(confirm('Reset all progress?')){localStorage.removeItem(SK);ld();rnd();}});
+ld();rnd();
+</script>
+</body>
+</html>

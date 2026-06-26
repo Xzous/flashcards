@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>EE Flashcards</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--accent:#38bdf8;--text:#e2e8f0;--muted:#94a3b8;--border:#334155}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;padding:24px 12px 48px}
+header{text-align:center;margin-bottom:6px}
+h1{color:var(--accent);font-size:1.5rem;font-weight:700;line-height:1.3}
+.sub{color:var(--muted);font-size:.9rem;margin:8px 0 22px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-width:760px;margin:0 auto}
+a.tile{display:flex;flex-direction:column;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;text-decoration:none;color:var(--text);min-height:104px;transition:border-color .15s,transform .1s}
+a.tile:active{transform:scale(.98)}
+a.tile:hover{border-color:var(--accent)}
+.icon{font-size:1.6rem;margin-bottom:8px;line-height:1}
+.name{font-size:1rem;font-weight:600;line-height:1.3}
+.count{font-size:.72rem;color:var(--muted);margin-top:6px;text-transform:uppercase;letter-spacing:.03em}
+footer{text-align:center;color:var(--muted);font-size:.75rem;margin-top:28px}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚡ EE Flashcards</h1>
+</header>
+<p class="sub">Pick a subject to start studying</p>
+<div class="grid" id="grid"></div>
+<footer>Tap a card • progress saves on each subject</footer>
+<script>
+const SUBJECTS=[
+  {file:"circuits.html",        name:"Circuits",          icon:"🔌", count:56},
+  {file:"electronics.html",     name:"Electronics",       icon:"📟", count:43},
+  {file:"signals.html",         name:"Signals & Systems", icon:"〰️", count:55},
+  {file:"control.html",         name:"Control Systems",   icon:"🎛️", count:26},
+  {file:"electromagnetics.html",name:"Electromagnetics",  icon:"🧲", count:50},
+  {file:"power.html",           name:"Power Systems",     icon:"⚡", count:47},
+  {file:"machines.html",        name:"Electrical Machines",icon:"⚙️", count:40},
+  {file:"comms.html",           name:"Communications",    icon:"📡", count:60},
+];
+const g=document.getElementById("grid");
+SUBJECTS.forEach(s=>{
+  const a=document.createElement("a");
+  a.className="tile";a.href=s.file;
+  a.innerHTML=`<div><div class="icon">${s.icon}</div><div class="name">${s.name}</div></div><div class="count">${s.count} cards</div>`;
+  g.appendChild(a);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Electronics — Flashcards</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--accent:#38bdf8;--good:#34d399;--bad:#f87171;--text:#e2e8f0;--muted:#94a3b8;--border:#334155}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;padding:10px 10px 40px}
+.back{display:flex;align-items:center;color:var(--accent);text-decoration:none;font-size:.9rem;min-height:44px;padding:8px 0;margin-bottom:4px}
+h1{text-align:center;color:var(--accent);font-size:1.1rem;font-weight:700;margin-bottom:12px;line-height:1.35;padding:0 4px}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.sb{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 12px;text-align:center;min-width:62px}
+.sb .v{font-size:1.25rem;font-weight:700;color:var(--accent)}
+.sb .l{font-size:.62rem;color:var(--muted);text-transform:uppercase}
+.fc{background:var(--card);border:1px solid var(--border);border-radius:12px;max-width:700px;margin:0 auto 12px;padding:15px}
+.cn{font-size:.7rem;color:var(--muted);margin-bottom:8px}
+.q{font-size:1rem;line-height:1.6;margin-bottom:15px}
+.choices{display:flex;flex-direction:column;gap:10px}
+.ch{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:13px 13px;cursor:pointer;font-size:1rem;line-height:1.45;touch-action:manipulation;user-select:none;min-height:44px;display:flex;align-items:center}
+.ch:active:not(.disabled){border-color:var(--accent);background:#162a38}
+.ch.correct{border-color:var(--good);background:#0d2e20;color:var(--good)}
+.ch.wrong{border-color:var(--bad);background:#2e0d0d;color:var(--bad)}
+.ch.disabled{cursor:default}
+.exp{margin-top:13px;padding:11px;background:#0d1f35;border-left:3px solid var(--accent);border-radius:6px;font-size:.88rem;line-height:1.6;color:var(--muted);display:none}
+.exp.show{display:block}
+.boxes{display:flex;gap:5px;justify-content:center;margin-top:11px;flex-wrap:wrap}
+.pill{padding:3px 9px;border-radius:12px;font-size:.68rem;border:1px solid var(--border);color:var(--muted)}
+.pill.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+.btns{display:flex;gap:10px;justify-content:center;margin-top:13px}
+button{padding:12px 22px;border:none;border-radius:10px;cursor:pointer;font-size:1rem;font-weight:600;min-height:48px;touch-action:manipulation}
+#nxt{background:var(--accent);color:#0f172a;display:none;flex:1;max-width:180px}
+#rst{background:var(--border);color:var(--text)}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">‹ All Subjects</a>
+<h1>Electronics — Flashcards (MCQ)</h1>
+<div class="stats" id="stats"></div>
+<div class="fc">
+  <div class="cn" id="cn"></div>
+  <div class="q" id="q"></div>
+  <div class="choices" id="choices"></div>
+  <div class="exp" id="exp"></div>
+  <div class="boxes" id="boxes"></div>
+</div>
+<div class="btns">
+  <button id="nxt">Next →</button>
+  <button id="rst">Reset</button>
+</div>
+<script>
+const SK="electronics_mobile_v1";const MB=5;
+const CARDS=[
+  {q:"For an IDEAL operational amplifier, what are the three key ideal parameters?",choices:["Open-loop gain A→∞ (so vp=vn); Rin→∞ (so ip=in=0); Rout=0","Open-loop gain A=1; Rin=0; Rout→∞","Open-loop gain A=0; Rin→∞; Rout→∞","Open-loop gain A→∞; Rin=0; Rout→∞"],correct:0,exp:"Ideal op-amp: (1) Gain A→∞ forces vp=vn; (2) Rin→∞ so ip=in=0; (3) Rout=0."},
+  {q:"To configure an op-amp to operate in its linear region rather than saturate, what must be added?",choices:["A positive feedback resistor","A negative feedback resistance (Rf) from output back to the inverting input","Nothing — op-amps are always linear","A capacitor in series with the output only"],correct:1},
+  {q:"For an Open-Loop Op-Amp used as a Comparator (no feedback), what is the output behavior?",choices:["If V+ > V−, Vout = +Vcc; if V+ < V−, Vout = −Vcc (output saturates to supply rails)","Vout is always equal to V+ − V−","Vout = 0 regardless of inputs","Vout = (V+ + V−)/2"],correct:0},
+  {q:"In an inverting amplifier with Rf = 80kΩ and R1 = 16kΩ, the voltage gain K is:",choices:["K = 2","K = -2","K = -5","K = 5"],correct:2,exp:"For an inverting amplifier, K = −Rf/R1 = −80k/16k = −5."},
+  {q:"Using the inverting amplifier (K = −5), if vs = 0.4 V, what is vo?",choices:["2 V","-5 V","-2 V","5 V"],correct:2,exp:"vo = K·vin = −5 × 0.4 = −2 V."},
+  {q:"Inverting amplifier (K = −5), supply rails ±15V, vs = 4 V. What is vo?",choices:["-20 V","20 V","10 V","-15 V (saturated)"],correct:3,exp:"Ideal output = −5×4 = −20V exceeds ±15V rails, so vo saturates at −15V."},
+  {q:"For an inverting op-amp, the voltage at the inverting input Vn (non-inverting input grounded) is:",choices:["Vn = Vs","Vn = 10 V always","Vn = 0 V (virtual ground, since Vn = Vp = 0)","Vn = -15 V always"],correct:2,exp:"Since Vp=0 (grounded) and ideal op-amp forces Vn=Vp, we get Vn=0V — the 'virtual ground' concept."},
+  {q:"For a non-inverting amplifier, the closed-loop gain is given by:",choices:["Gain = Rf/Rs","Gain = -Rf/Rs","Gain = (Rf/Rs) + 1","Gain = Rs/Rf"],correct:2,exp:"Non-inverting gain = (Rf/Rs) + 1. E.g., Rf=100kΩ, Rs=80kΩ → Gain = 1.25+1 = 2.25."},
+  {q:"For an ideal op-amp, what are the input currents ip and in?",choices:["ip = in = ∞","ip = in = 0 A (since Rin → ∞)","ip = 0, in = ∞","Both equal the output current"],correct:1},
+  {q:"Inverting amplifier: Rs=32kΩ, Rf=160kΩ, +Vcc=10V, −Vcc=−15V. Range of vs to avoid saturation:",choices:["-4V ≤ vs ≤ 6V","-2V ≤ vs ≤ 3V","2V ≤ vs ≤ 3V","-3V ≤ vs ≤ 0V"],correct:1,exp:"vo = −5·vs. Setting vo=+10V gives vs=−2V; setting vo=−15V gives vs=+3V. So −2V ≤ vs ≤ 3V."},
+  {q:"Instrumentation amplifier: R1=20kΩ, R2=40kΩ, V1=0.8V, V2=0.81V. Vout = (R2/R1)(V2−V1) = ?",choices:["Vout = -0.02 V","Vout = 0.02 V","Vout = 6 V","Vout = 5 V"],correct:1,exp:"Vout = (40k/20k)(0.81−0.8) = 2 × 0.01 = 0.02 V."},
+  {q:"Which correctly describes the three common diode models?",choices:["Ideal diode (0V drop ON, open circuit OFF); CVD model (~0.7V ON); Piecewise-Linear model (VDo + rD·ID ON)","All three models give identical results","The CVD model assumes the diode never turns on","The piecewise-linear model ignores diode resistance"],correct:0},
+  {q:"Diode circuit: 5V source, 10kΩ resistor, IDEAL diode model (ON, VD=0). What are VD and ID?",choices:["VD = 0V, ID = 0.5 mA","VD = 0.7V, ID = 0.43 mA","VD = 5V, ID = 0 mA","VD = 0V, ID = 5 mA"],correct:0,exp:"With VD=0, KVL: 5 = ID×10kΩ → ID = 0.5 mA."},
+  {q:"Diode circuit: 5V source, 2.5kΩ resistor, CVD model VD=0.7V. What is the current I?",choices:["I = 1.72 mA","I = 2 mA","I = 1.72 mA, V = 5V","I = 0 mA"],correct:0,exp:"KVL: −5 + 2.5k·I + 0.7 = 0 → I = (5−0.7)/2.5k ≈ 1.72 mA, VD = 0.7V."},
+  {q:"What is the main function of a rectifier circuit?",choices:["To convert AC power into DC power","To convert DC power into AC power","To amplify a signal","To filter out the DC component"],correct:0},
+  {q:"For a BRIDGE rectifier (real diodes), the peak output voltage Vp relates to Vm by:",choices:["Vp = Vm − VD (same as half-wave)","Vp = Vm − 2VD (two diode drops in series)","Vp = Vm + VD","Vp = 2Vm − VD"],correct:1,exp:"In a bridge rectifier, current flows through two diodes in series each half-cycle: Vp = Vm − 2VD."},
+  {q:"Full-wave center-tapped rectifier: vs=20cos(2π·50t)V, R=5kΩ, C=100µF, ideal diodes. Ripple Vr = Vp/(2fRC) = ?",choices:["Vr = 0.4 V","Vr = 4 V","Vr = 0.04 V","Vr = 20 V"],correct:0,exp:"Vp=20V. Vr = 20/(2×50×100e-6×5e3) = 20/50 = 0.4 V."},
+  {q:"A Zener diode operates in which region and has what key property?",choices:["Forward-bias region; zero resistance","Breakdown (reverse-bias) region; nearly constant voltage in breakdown — ideal for voltage regulators","Cutoff region; blocks all current","Saturation region; acts like short circuit"],correct:1},
+  {q:"When the current through a Zener diode (in breakdown) is doubled, its voltage:",choices:["Is halved","Remains almost constant","Doubles as well","Becomes zero"],correct:1},
+  {q:"In a Zener voltage regulator, if the source voltage suddenly INCREASES, what happens to Izener and Iload?",choices:["Izener decreases and Iload remains unchanged","Izener increases and Iload remains unchanged","Izener increases and Iload increases","No change occurs"],correct:1,exp:"VL=VZ stays constant → Iload = VL/Rload unchanged. Extra current goes through Zener → Izener increases."},
+  {q:"A MOSFET has four terminals. G, D, S, B stand for:",choices:["Gate, Drain, Source, Body","Ground, Diode, Switch, Bias","Gain, Differential, Sum, Base","Gate, Diode, Sink, Body"],correct:0},
+  {q:"For an NMOS transistor, the channel forms and current flows when:",choices:["VGS ≥ Vt (the threshold voltage)","VDS = 0 always","The gate current IG is large","VGS < 0 always"],correct:0,exp:"When VGS ≥ Vt, an inversion channel forms allowing ID=IS to flow (IG=0 always)."},
+  {q:"For NMOS (VGS ≥ Vtn, device is ON), the operating region depends on VDS as:",choices:["VDS < (VGS−Vtn) → Triode/Linear; VDS ≥ (VGS−Vtn) → Saturation","VDS > (VGS−Vtn) → Triode always","Region depends only on VGS","VDS=0 always means saturation"],correct:0},
+  {q:"NMOS: Vtn=1V, VG=3V, VD=1.5V, VS=0V. What is the operating region?",choices:["Saturation (VDS ≥ VGS−Vtn)","Cutoff (VGS < Vtn)","Triode (Linear), since VDS=1.5 < VGS−Vtn=2","Cannot be determined"],correct:2,exp:"VGS=3>Vtn=1 (ON). VDS=1.5 < (VGS−Vtn)=2 → Triode region."},
+  {q:"PMOS: Vtp=−1V, VG=1V, VD=3V, VS=5V. What is the operating region?",choices:["Saturation","Cutoff","Triode, since VSD=2 < VSG−|Vtp|=3","Breakdown"],correct:2,exp:"VSG=4>|Vtp|=1 (ON). VSD=2 < (VSG−|Vtp|)=3 → Triode region."},
+  {q:"A MOSFET current mirror copies IREF based on the transistor size ratio (W/L). Both devices must operate in:",choices:["Cutoff","Triode/Linear region","Saturation","Breakdown"],correct:2},
+  {q:"In a basic MOSFET current mirror with TWO IDENTICAL transistors in saturation, Io equals:",choices:["Io = 0","Io = Iref","Io = 2·Iref","Io = Iref / 2"],correct:1,exp:"Identical transistors: (W/L)2=(W/L)1 → Iout/IREF=1, so Io=Iref."},
+  {q:"If a MOSFET current mirror has (W/L)2/(W/L)1 = 3, what is Io?",choices:["Io = Iref","Io = 2·Iref","Io = 3·Iref","Io = Iref/3"],correct:2},
+  {q:"In a CMOS NOT gate, when Vin = 0 (Low):",choices:["Both PMOS and NMOS are OFF, output floats","PMOS is ON (connects Vout to VDD) and NMOS is OFF → Vout = VDD = High","PMOS is OFF and NMOS is ON → Vout = 0","Both transistors are ON, causing a short circuit"],correct:1},
+  {q:"The 'Common Drain' MOSFET amplifier configuration is also known as a source follower. Its key characteristics:",choices:["High voltage gain and high output impedance","Unity voltage gain, used as a buffer (voltage follower)","Negative voltage gain and zero input impedance","No gain and cannot be used as a buffer"],correct:1},
+  {q:"A BJT operates in the Active region when:",choices:["VBE≈0.7V, VCE>0.3V — used as an amplifier","VCE≈0.2V — transistor fully ON, used as a closed switch","IC=0, transistor fully OFF — used as open switch","VBE<0 always"],correct:0,exp:"Active region (VBE≈0.7V, VCE>0.3V): used for amplification (IC=β·IB)."},
+  {q:"In a BJT circuit: IE=2.02mA, β=100. Using IE=(β+1)·IB, what are IB and IC?",choices:["IB = 0.02 mA, IC = 2 mA","IB = 2 mA, IC = 0.02 mA","IB = 0.2 mA, IC = 1.82 mA","IB = 0.0202 mA, IC = 2.02 mA"],correct:0,exp:"IB=IE/(β+1)=2.02/101≈0.02mA. IC=β·IB=100×0.02=2mA. Check: IE=IB+IC=2.02mA ✓"},
+  {q:"In a BJT, Alpha (α) is the current ratio:",choices:["IC / IB","IC / IE","IE / IC","IE / IB"],correct:1,exp:"α = IC/IE, typically slightly less than 1 (e.g., 0.9985)."},
+  {q:"In a BJT, Beta (β) is the current ratio:",choices:["IC / IB","IC / IE","IE / IC","IE / IB"],correct:0,exp:"β = IC/IB — the common-emitter current gain."},
+  {q:"The typical range of β (common-emitter current gain) is:",choices:["Exactly 1","Less than 1","Between 20 and 500","Above 500"],correct:2},
+  {q:"BJT amplifier configurations: which has the HIGHEST power gain, and which is the unity-gain buffer?",choices:["Common Base has highest; Common Emitter is the buffer","Common Emitter has highest power gain; Common Collector (emitter follower) is the unity-gain buffer","Common Collector has highest; Common Base is the buffer","All three have identical power gain"],correct:1},
+  {q:"For a basic two-transistor BJT current mirror, the current transfer ratio IO/IREF is given by:",choices:["1 / (1 + 1/β)","1 / (1 + 2/β)","1 / (1 + 3/β)","1 / (2 + 1/β)"],correct:1,exp:"IO/IREF = 1/(1 + 2/β). As β→∞, IO/IREF → 1."},
+  {q:"What is the fundamental difference between a FET and a BJT in terms of control mechanism?",choices:["FETs are current-controlled with low input impedance; BJTs are voltage-controlled with high input impedance","FETs are voltage-controlled (electric field at gate) with HIGH input impedance; BJTs are current-controlled with LOWER input impedance","Both are identical in operation","Neither is controlled by voltage or current"],correct:1},
+  {q:"The two main types of Field-Effect Transistors (FETs) are:",choices:["JFET and MOSFET","NPN-FET and PNP-FET","CMOS and BiCMOS","Active FET and Passive FET"],correct:0},
+  {q:"What are the four major types of filters?",choices:["Low-pass, High-pass, Band-pass, and Notch (band-reject/band-stop)","Active, Passive, Digital, and Analog","Linear, Nonlinear, Stable, and Unstable","Series, Parallel, Bridge, and Ladder"],correct:0},
+  {q:"What distinguishes a PASSIVE filter from an ACTIVE filter?",choices:["Passive filters use only R, L, C (no gain); Active filters add op-amps with R and C, CAN provide voltage gain","Active filters use only inductors; Passive filters use only op-amps","Passive filters can amplify; Active filters cannot","There is no real difference"],correct:0},
+  {q:"The '-3dB frequency' (cutoff/half-power frequency) represents:",choices:["The frequency where the filter completely blocks all signals","The frequency where output power is reduced to half (output voltage = input × 1/√2)","The frequency where the filter provides maximum gain","The frequency where bandwidth becomes infinite"],correct:1},
+  {q:"For a band-pass or notch filter, the Quality Factor (Q) is defined as:",choices:["Q = f0/BW (center frequency divided by -3dB bandwidth)","The total power dissipated in the filter","The number of poles in the filter's transfer function","The ratio of lower cutoff to upper cutoff frequency"],correct:0}
+];
+let bx=[],tt=0,cr=0,lx=-1,dn=false,ci=0;
+function ld(){const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);bx=d.bx||CARDS.map(()=>0);tt=d.tt||0;cr=d.cr||0;}else bx=CARDS.map(()=>0);}
+function sv(){localStorage.setItem(SK,JSON.stringify({bx,tt,cr}));}
+function pk(){const w=CARDS.map((_,i)=>Math.max(1,(MB+1)-bx[i]));const t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0){if(i===lx&&CARDS.length>1)return pk();return i;}}return 0;}
+function st(){const p=tt?Math.round(cr/tt*100):0;const m=bx.filter(b=>b>=MB).length;document.getElementById('stats').innerHTML=`<div class="sb"><div class="v">${CARDS.length}</div><div class="l">Cards</div></div><div class="sb"><div class="v">${tt}</div><div class="l">Done</div></div><div class="sb"><div class="v">${p}%</div><div class="l">Score</div></div><div class="sb"><div class="v">${m}</div><div class="l">Mastered</div></div>`;}
+function pl(i){const L=['New','L1','L2','L3','L4','Done'];document.getElementById('boxes').innerHTML=L.map((l,j)=>`<span class="pill${bx[i]===j?' on':''}">${l}</span>`).join('');}
+function rnd(){dn=false;ci=pk();lx=ci;const c=CARDS[ci];document.getElementById('cn').textContent=`Card ${ci+1} of ${CARDS.length} · Box ${bx[ci]}/${MB}`;document.getElementById('q').textContent=c.q;const ex=document.getElementById('exp');ex.textContent=c.exp||'';ex.className='exp';document.getElementById('nxt').style.display='none';const ch=document.getElementById('choices');ch.innerHTML='';c.choices.forEach((t,i)=>{const d=document.createElement('div');d.className='ch';d.textContent=String.fromCharCode(65+i)+'. '+t;d.addEventListener('click',()=>ans(i));ch.appendChild(d);});pl(ci);st();}
+function ans(s){if(dn)return;dn=true;const c=CARDS[ci];document.querySelectorAll('.ch').forEach((el,i)=>{el.classList.add('disabled');if(i===c.correct)el.classList.add('correct');else if(i===s)el.classList.add('wrong');});tt++;if(s===c.correct){cr++;bx[ci]=Math.min(MB,bx[ci]+1);}else bx[ci]=0;sv();document.getElementById('exp').classList.add('show');document.getElementById('nxt').style.display='flex';pl(ci);st();}
+document.getElementById('nxt').addEventListener('click',rnd);
+document.getElementById('rst').addEventListener('click',()=>{if(confirm('Reset all progress?')){localStorage.removeItem(SK);ld();rnd();}});
+ld();rnd();
+</script>
+</body>
+</html>

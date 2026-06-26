@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Communication Systems — Flashcards</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--accent:#38bdf8;--good:#34d399;--bad:#f87171;--text:#e2e8f0;--muted:#94a3b8;--border:#334155}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;padding:10px 10px 40px}
+.back{display:flex;align-items:center;color:var(--accent);text-decoration:none;font-size:.9rem;min-height:44px;padding:8px 0;margin-bottom:4px}
+h1{text-align:center;color:var(--accent);font-size:1.1rem;font-weight:700;margin-bottom:12px;line-height:1.35;padding:0 4px}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.sb{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 12px;text-align:center;min-width:62px}
+.sb .v{font-size:1.25rem;font-weight:700;color:var(--accent)}
+.sb .l{font-size:.62rem;color:var(--muted);text-transform:uppercase}
+.fc{background:var(--card);border:1px solid var(--border);border-radius:12px;max-width:700px;margin:0 auto 12px;padding:15px}
+.cn{font-size:.7rem;color:var(--muted);margin-bottom:8px}
+.q{font-size:1rem;line-height:1.6;margin-bottom:15px}
+.choices{display:flex;flex-direction:column;gap:10px}
+.ch{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:13px 13px;cursor:pointer;font-size:1rem;line-height:1.45;touch-action:manipulation;user-select:none;min-height:44px;display:flex;align-items:center}
+.ch:active:not(.disabled){border-color:var(--accent);background:#162a38}
+.ch.correct{border-color:var(--good);background:#0d2e20;color:var(--good)}
+.ch.wrong{border-color:var(--bad);background:#2e0d0d;color:var(--bad)}
+.ch.disabled{cursor:default}
+.exp{margin-top:13px;padding:11px;background:#0d1f35;border-left:3px solid var(--accent);border-radius:6px;font-size:.88rem;line-height:1.6;color:var(--muted);display:none}
+.exp.show{display:block}
+.boxes{display:flex;gap:5px;justify-content:center;margin-top:11px;flex-wrap:wrap}
+.pill{padding:3px 9px;border-radius:12px;font-size:.68rem;border:1px solid var(--border);color:var(--muted)}
+.pill.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+.btns{display:flex;gap:10px;justify-content:center;margin-top:13px}
+button{padding:12px 22px;border:none;border-radius:10px;cursor:pointer;font-size:1rem;font-weight:600;min-height:48px;touch-action:manipulation}
+#nxt{background:var(--accent);color:#0f172a;display:none;flex:1;max-width:180px}
+#rst{background:var(--border);color:var(--text)}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">‹ All Subjects</a>
+<h1>Communication Systems — Flashcards (MCQ)</h1>
+<div class="stats" id="stats"></div>
+<div class="fc">
+  <div class="cn" id="cn"></div>
+  <div class="q" id="q"></div>
+  <div class="choices" id="choices"></div>
+  <div class="exp" id="exp"></div>
+  <div class="boxes" id="boxes"></div>
+</div>
+<div class="btns">
+  <button id="nxt">Next →</button>
+  <button id="rst">Reset</button>
+</div>
+<script>
+const SK="comms_mobile_v1";const MB=5;
+const CARDS=[
+  {q:"What is the role of the 'Transmitter' block in a communication system?",choices:["Extracts the message from the received signal","Converts the source data into a suitable form for transmission through signal processing","Acts as the medium where the signal propagates","Is the final stage/user of the information"],correct:1,exp:"The transmitter converts source data into a form suitable for transmission via sampling, quantization, coding, encoding, and modulation."},
+  {q:"In a communication channel, 'channel bandwidth' refers to:",choices:["The total power transmitted","The limited range of frequencies (fmin to fmax) the channel can carry","The number of bits per symbol","The distance between transmitter and receiver"],correct:1},
+  {q:"What is the role of the 'Channel Encoder' in the transmitter chain?",choices:["To compress data and remove redundancy","To control noise effects by detecting and correcting errors due to noise","To convert amplitude to discrete levels","To convert the analog signal to digital"],correct:1},
+  {q:"What is the role of the 'Modulator' in the transmitter?",choices:["Removes the carrier signal","Decompresses data to its original format","Represents the data in a form compatible with the channel using a high-frequency carrier signal","Converts continuous-time signal to digital"],correct:2},
+  {q:"Which is a DISADVANTAGE of digital communication compared to analog?",choices:["It requires LESS transmission bandwidth than analog","It requires GREATER transmission bandwidth, and requires system synchronization","It cannot detect or correct errors","It cannot be demodulated"],correct:1},
+  {q:"Noise in a communication system is best described as:",choices:["A desired reference signal","An undesired random signal that corrupts and degrades the original signal","The carrier signal used for modulation","The output of the source encoder"],correct:1},
+  {q:"The Sampling Theorem (Nyquist) states a signal can be perfectly reconstructed if sampled at:",choices:["Equal to its highest frequency component","At least twice its highest frequency component (fs ≥ 2fmax)","Equal to half its highest frequency component","Independent of its highest frequency component"],correct:1},
+  {q:"If fs < 2fmax when sampling a signal, what happens?",choices:["The signal is perfectly reconstructed anyway","Aliasing (overlapping of spectra) occurs and the original signal cannot be recovered","The sampling period increases automatically","Nothing happens"],correct:1},
+  {q:"A signal has a highest frequency of 15 Hz. What is the minimum sampling rate (smallest valid option)?",choices:["15 Hz","20 Hz","25 Hz","33 Hz"],correct:3,exp:"fs ≥ 2fmax = 2×15 = 30 Hz. The only option that satisfies fs ≥ 30 Hz is 33 Hz."},
+  {q:"A signal occupies 1000 Hz to 11,000 Hz. What sampling rate is needed (based on highest frequency)?",choices:["10,000 samples/s","20,000 samples/s","22,000 samples/s","11,000 samples/s"],correct:2,exp:"fs_min = 2×fmax = 2×11,000 = 22,000 samples/s."},
+  {q:"The Nyquist theorem specifies the minimum sampling rate to be:",choices:["Equal to the lowest frequency","Equal to the highest frequency","Twice the bandwidth","Twice the highest frequency"],correct:3},
+  {q:"If the highest frequency of a signal is 600 Hz, what is the minimum sampling rate?",choices:["200 samples/s","500 samples/s","1000 samples/s","1200 samples/s"],correct:3,exp:"fs_min = 2×fmax = 2×600 = 1200 samples/s."},
+  {q:"Aliasing occurs when:",choices:["fs > 2fmax","fs = 2fmax","fs < 2fmax","fs = 0"],correct:2},
+  {q:"If the highest frequency content of a signal is 4 kHz, the lowest sampling frequency needed is:",choices:["2 kHz","4 kHz","8 kHz","16 kHz"],correct:2,exp:"fs_min = 2×4kHz = 8 kHz."},
+  {q:"For x(t) = 2A cos(200πt+π/3) + 3A sin(100πt−π/6), what is the lowest sampling frequency to avoid aliasing?",choices:["150 Hz","200 Hz","50 Hz","100 Hz"],correct:1,exp:"f1 = 200π/2π = 100 Hz, f2 = 100π/2π = 50 Hz. fmax = 100 Hz, so fs_min = 2×100 = 200 Hz."},
+  {q:"Which type of filter is used to recover the original analog signal from a sampled signal?",choices:["High-pass filter","Band-pass filter","Low-pass filter","Notch filter"],correct:2},
+  {q:"Quantization is the process of:",choices:["Converting a continuous-time signal into a discrete-time signal","Converting a continuous-amplitude signal into discrete levels (second step of A/D conversion, after sampling)","Assigning binary codes to quantization levels","Removing noise from the signal"],correct:1},
+  {q:"The number of quantization levels (L) primarily depends on:",choices:["Sampling frequency","Number of bits (N), via L = 2^N","Channel bandwidth","Noise level"],correct:1},
+  {q:"If a system uses 6 bits for quantization, the number of levels (L) is:",choices:["32","64","128","256"],correct:1,exp:"L = 2^N = 2^6 = 64."},
+  {q:"If a system has 128 quantization levels, the number of bits (N) is:",choices:["3","5","7","8"],correct:2,exp:"L = 2^N → 128 = 2^N → N = log2(128) = 7."},
+  {q:"A 10-bit ADC is used for a signal ranging from 0 to 6 V. What is the step size Δ?",choices:["6 mV","5 mV","5.85 mV","10 mV"],correct:2,exp:"Δ = (Vmax − Vmin)/L = 6/2^10 = 6/1024 ≈ 5.859 mV."},
+  {q:"What is the resolution of a 12-bit ADC, as a percentage of the reference voltage?",choices:["0.01220%","0.02441%","0.04882%","0.09760%"],correct:1,exp:"Resolution % = (1/2^12) × 100 ≈ 0.02441%."},
+  {q:"For a digital input of 11011 and Vref = 10 V, what is the DAC analog output (5-bit)?",choices:["7.6381 V","8.4375 V","3.6382 V","2.8356 V"],correct:1,exp:"11011 (binary) = 16+8+0+2+1 = 27. Output = 27 × 10/32 = 8.4375 V."},
+  {q:"The resolution of a DAC with 4 bits and full-scale output 10 V is:",choices:["0.625 V","0.6667 V","1.25 V","2.5 V"],correct:1,exp:"R = AFS / (2^N − 1) = 10/15 ≈ 0.6667 V."},
+  {q:"ASK, PSK, FSK, and QAM are examples of ______ modulation.",choices:["digital-to-digital","digital-to-analog","analog-to-analog","analog-to-digital"],correct:1},
+  {q:"AM and FM are examples of ______ modulation.",choices:["digital-to-digital","digital-to-analog","analog-to-analog","analog-to-digital"],correct:2},
+  {q:"In ASK (Amplitude Shift Keying), which parameter of the carrier is changed?",choices:["Frequency","Phase","Amplitude","Time"],correct:2},
+  {q:"Which digital modulation technique uses BOTH amplitude and phase variations?",choices:["ASK","FSK","PSK","QAM"],correct:3,exp:"QAM (Quadrature Amplitude Modulation) varies both amplitude and phase."},
+  {q:"Which analog modulation technique is most sensitive to noise?",choices:["FM","PM","AM","PSK"],correct:2,exp:"AM is most sensitive to noise since noise directly affects the amplitude that carries information."},
+  {q:"Which digital modulation provides a HIGHER data rate for the same bandwidth?",choices:["ASK","FSK","PSK","QAM"],correct:3,exp:"QAM encodes more bits per symbol by varying both amplitude and phase."},
+  {q:"A binary data source has bit width Tb = 0.1 ms. What is the bit rate Rb?",choices:["1,000 bps","5,000 bps","10,000 bps","100,000 bps"],correct:2,exp:"Rb = 1/Tb = 1/(0.1×10⁻³) = 10,000 bps."},
+  {q:"A system has bit rate = 8000 bps and each symbol carries 2 bits. What is the baud rate?",choices:["2000 baud","3000 baud","4000 baud","8000 baud"],correct:2,exp:"Rs = Rb/N = 8000/2 = 4000 baud."},
+  {q:"A signal carries 4 bits per symbol at 1000 symbols/sec. What is the bit rate?",choices:["1000 bps","2000 bps","3000 bps","4000 bps"],correct:3,exp:"Rb = Rs × N = 1000 × 4 = 4000 bps."},
+  {q:"What is the minimum bandwidth of an ASK signal transmitting at 2000 bps?",choices:["1000 Hz","1500 Hz","2000 Hz","4000 Hz"],correct:2,exp:"For ASK (N=1), Bandwidth ≈ Baud rate = Bit rate = 2000 Hz."},
+  {q:"Compute the baud rate for a 72,000 bps 64-QAM signal.",choices:["6000 baud","8000 baud","12000 baud","16000 baud"],correct:2,exp:"Rs = Rb / log2(64) = 72,000 / 6 = 12,000 baud."},
+  {q:"What is the bandwidth of a signal that ranges from 1 MHz to 4 MHz?",choices:["4 MHz","1 kHz","3 MHz","None of the above"],correct:2,exp:"BW = fmax − fmin = 4 − 1 = 3 MHz."},
+  {q:"If the bandwidth is 5 kHz and the lowest frequency is 52 kHz, what is the highest frequency?",choices:["5 kHz","10 kHz","47 kHz","57 kHz"],correct:3,exp:"fmax = BW + fmin = 5 + 52 = 57 kHz."},
+  {q:"What is the main function of a multiplexer (MUX)?",choices:["Convert analog to digital","Combine multiple signals into one signal for transmission over one channel","Amplify the signal","Remove noise"],correct:1},
+  {q:"Which of the following is NOT a type of multiplexing?",choices:["TDM","FDM","WDM","QAM"],correct:3,exp:"TDM, FDM, and WDM are multiplexing types. QAM is a modulation scheme."},
+  {q:"For x(t) = 1 + (1/2)cos(6πt), what is the fundamental period T?",choices:["0.33 sec","1 sec","2 sec","6 sec"],correct:0,exp:"T = 2π/ω0 = 2π/(6π) = 1/3 ≈ 0.33 sec."},
+  {q:"For x(t) = 1 + (1/2)cos(2πt) + 3sin(4πt), what is the overall fundamental period T?",choices:["0.5 sec","1 sec","2 sec","4 sec"],correct:1,exp:"T1=1 sec, T2=0.5 sec. Overall period = LCM(1, 0.5) = 1 sec."},
+  {q:"The signal y(t) = 11t² satisfies y(−t) = y(t). This signal is classified as:",choices:["Even signal","Odd signal","Periodic signal","Discrete signal"],correct:0,exp:"Since y(−t) = 11(−t)² = 11t² = y(t), the signal is even."},
+  {q:"The signal y(t) = 28t³ satisfies y(−t) = −y(t). This signal is classified as:",choices:["Even signal","Odd signal","Periodic signal","Discrete signal"],correct:1,exp:"Since y(−t) = −28t³ = −y(t), the signal is odd."},
+  {q:"A system is 'memoryless' if:",choices:["Its output at a given time depends only on the input at the same time","Its output depends on past and future inputs","Its output is always zero","Its output is independent of the input"],correct:0},
+  {q:"Which system is memoryless: y(t) = 3x(t), or y(t) = x(t) + 3x(t+2)?",choices:["y(t) = 3x(t) is memoryless; y(t) = x(t)+3x(t+2) has memory","y(t) = x(t)+3x(t+2) is memoryless; y(t)=3x(t) has memory","Both are memoryless","Both have memory"],correct:0},
+  {q:"A system is 'causal' if:",choices:["The output depends only on present and past input values","The output depends only on future inputs","The output is independent of the input","The system is always linear"],correct:0},
+  {q:"Is y[n] = cos(x[n]) + e^(x[n+1]) causal or non-causal?",choices:["Causal — depends only on present/past","Non-causal — depends on a future input x[n+1]","Neither, it's memoryless","Cannot be determined"],correct:1},
+  {q:"A system is 'linear' if it satisfies:",choices:["Causality and time-invariance","Superposition (additivity and homogeneity)","Memorylessness","Invertibility only"],correct:1},
+  {q:"A system is 'time-invariant' if:",choices:["A time shift in the input results in an identical time shift in the output","The output never changes over time","The system has no memory","The output is always proportional to the input"],correct:0},
+  {q:"Is the system y(t) = cos(t)·x(t) time-invariant?",choices:["Yes, it is time-invariant","No — it depends on absolute time t via cos(t), making it time-variant","Yes, because cosine is periodic","Cannot be determined"],correct:1},
+  {q:"Is the system y(t) = x²(t) invertible?",choices:["Yes, it is invertible","No — x(t)=+5 and x(t)=−5 both give y=25, so the input cannot be uniquely recovered","Yes, because squaring is a simple operation","Cannot be determined"],correct:1},
+  {q:"The Fourier Series (FS) is used to represent:",choices:["Random signals","Non-periodic signals","Periodic signals (as a sum of sinusoids/exponentials)","Discrete signals only"],correct:2},
+  {q:"The Fourier Transform (FT) is mainly used for:",choices:["Periodic signals","Aperiodic (non-periodic) signals","Constant signals only","Quantized signals only"],correct:1},
+  {q:"The fundamental angular frequency ω0 in Fourier Series, in terms of period T, is:",choices:["ω0 = 2π/T","ω0 = T/(2π)","ω0 = 2πT","ω0 = T²"],correct:0},
+  {q:"If a periodic signal is EVEN, its Fourier Series contains:",choices:["Sine terms only","Cosine terms only (bn = 0)","Both sine and cosine terms equally","Neither"],correct:1},
+  {q:"The Fourier Transform converts a signal from:",choices:["Frequency domain to amplitude domain","Time domain to frequency domain","Digital to analog","Analog to digital"],correct:1},
+  {q:"In an INTRINSIC (pure) semiconductor, the relationship between electron (n) and hole (p) concentrations is:",choices:["n > p always","n < p always","p = n (equal concentrations)","n × p = 0"],correct:2,exp:"In an intrinsic semiconductor p = n, and p·n = ni²."},
+  {q:"In an N-type semiconductor, the majority and minority carriers are:",choices:["Majority = holes, minority = electrons; acceptor impurity","Majority = electrons, minority = holes; donor impurity (Phosphorus, Arsenic)","Majority = electrons, minority = holes; acceptor impurity","Majority = holes, minority = electrons; donor impurity"],correct:1},
+  {q:"In a P-type semiconductor, the majority and minority carriers are:",choices:["Majority = electrons, minority = holes; donor impurity","Majority = holes, minority = electrons; acceptor impurity (Boron, Gallium)","Majority = holes, minority = electrons; donor impurity","Majority = electrons, minority = holes; acceptor impurity"],correct:1},
+  {q:"Silicon doped with phosphorus at ND = 2×10¹⁷ cm⁻³, ni = 1.5×10¹⁰ cm⁻³. What is the hole concentration p0?",choices:["1.125×10³ cm⁻³","8×10⁴ cm⁻³","1.0×10⁶ cm⁻³","6.33×10⁸ cm⁻³"],correct:0,exp:"p0 ≈ ni²/ND = (1.5×10¹⁰)²/(2×10¹⁷) = 2.25×10²⁰/2×10¹⁷ ≈ 1.125×10³ cm⁻³."}
+];
+let bx=[],tt=0,cr=0,lx=-1,dn=false,ci=0;
+function ld(){const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);bx=d.bx||CARDS.map(()=>0);tt=d.tt||0;cr=d.cr||0;}else bx=CARDS.map(()=>0);}
+function sv(){localStorage.setItem(SK,JSON.stringify({bx,tt,cr}));}
+function pk(){const w=CARDS.map((_,i)=>Math.max(1,(MB+1)-bx[i]));const t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0){if(i===lx&&CARDS.length>1)return pk();return i;}}return 0;}
+function st(){const p=tt?Math.round(cr/tt*100):0;const m=bx.filter(b=>b>=MB).length;document.getElementById('stats').innerHTML=`<div class="sb"><div class="v">${CARDS.length}</div><div class="l">Cards</div></div><div class="sb"><div class="v">${tt}</div><div class="l">Done</div></div><div class="sb"><div class="v">${p}%</div><div class="l">Score</div></div><div class="sb"><div class="v">${m}</div><div class="l">Mastered</div></div>`;}
+function pl(i){const L=['New','L1','L2','L3','L4','Done'];document.getElementById('boxes').innerHTML=L.map((l,j)=>`<span class="pill${bx[i]===j?' on':''}">${l}</span>`).join('');}
+function rnd(){dn=false;ci=pk();lx=ci;const c=CARDS[ci];document.getElementById('cn').textContent=`Card ${ci+1} of ${CARDS.length} · Box ${bx[ci]}/${MB}`;document.getElementById('q').textContent=c.q;const ex=document.getElementById('exp');ex.textContent=c.exp||'';ex.className='exp';document.getElementById('nxt').style.display='none';const ch=document.getElementById('choices');ch.innerHTML='';c.choices.forEach((t,i)=>{const d=document.createElement('div');d.className='ch';d.textContent=String.fromCharCode(65+i)+'. '+t;d.addEventListener('click',()=>ans(i));ch.appendChild(d);});pl(ci);st();}
+function ans(s){if(dn)return;dn=true;const c=CARDS[ci];document.querySelectorAll('.ch').forEach((el,i)=>{el.classList.add('disabled');if(i===c.correct)el.classList.add('correct');else if(i===s)el.classList.add('wrong');});tt++;if(s===c.correct){cr++;bx[ci]=Math.min(MB,bx[ci]+1);}else bx[ci]=0;sv();document.getElementById('exp').classList.add('show');document.getElementById('nxt').style.display='flex';pl(ci);st();}
+document.getElementById('nxt').addEventListener('click',rnd);
+document.getElementById('rst').addEventListener('click',()=>{if(confirm('Reset all progress?')){localStorage.removeItem(SK);ld();rnd();}});
+ld();rnd();
+</script>
+</body>
+</html>

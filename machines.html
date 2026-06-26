@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Electrical Machines — Flashcards</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--accent:#38bdf8;--good:#34d399;--bad:#f87171;--text:#e2e8f0;--muted:#94a3b8;--border:#334155}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;padding:10px 10px 40px}
+.back{display:flex;align-items:center;color:var(--accent);text-decoration:none;font-size:.9rem;min-height:44px;padding:8px 0;margin-bottom:4px}
+h1{text-align:center;color:var(--accent);font-size:1.1rem;font-weight:700;margin-bottom:12px;line-height:1.35;padding:0 4px}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.sb{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 12px;text-align:center;min-width:62px}
+.sb .v{font-size:1.25rem;font-weight:700;color:var(--accent)}
+.sb .l{font-size:.62rem;color:var(--muted);text-transform:uppercase}
+.fc{background:var(--card);border:1px solid var(--border);border-radius:12px;max-width:700px;margin:0 auto 12px;padding:15px}
+.cn{font-size:.7rem;color:var(--muted);margin-bottom:8px}
+.q{font-size:1rem;line-height:1.6;margin-bottom:15px}
+.choices{display:flex;flex-direction:column;gap:10px}
+.ch{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:13px 13px;cursor:pointer;font-size:1rem;line-height:1.45;touch-action:manipulation;user-select:none;min-height:44px;display:flex;align-items:center}
+.ch:active:not(.disabled){border-color:var(--accent);background:#162a38}
+.ch.correct{border-color:var(--good);background:#0d2e20;color:var(--good)}
+.ch.wrong{border-color:var(--bad);background:#2e0d0d;color:var(--bad)}
+.ch.disabled{cursor:default}
+.exp{margin-top:13px;padding:11px;background:#0d1f35;border-left:3px solid var(--accent);border-radius:6px;font-size:.88rem;line-height:1.6;color:var(--muted);display:none}
+.exp.show{display:block}
+.boxes{display:flex;gap:5px;justify-content:center;margin-top:11px;flex-wrap:wrap}
+.pill{padding:3px 9px;border-radius:12px;font-size:.68rem;border:1px solid var(--border);color:var(--muted)}
+.pill.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+.btns{display:flex;gap:10px;justify-content:center;margin-top:13px}
+button{padding:12px 22px;border:none;border-radius:10px;cursor:pointer;font-size:1rem;font-weight:600;min-height:48px;touch-action:manipulation}
+#nxt{background:var(--accent);color:#0f172a;display:none;flex:1;max-width:180px}
+#rst{background:var(--border);color:var(--text)}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">‹ All Subjects</a>
+<h1>Electrical Machines — Flashcards (MCQ)</h1>
+<div class="stats" id="stats"></div>
+<div class="fc">
+  <div class="cn" id="cn"></div>
+  <div class="q" id="q"></div>
+  <div class="choices" id="choices"></div>
+  <div class="exp" id="exp"></div>
+  <div class="boxes" id="boxes"></div>
+</div>
+<div class="btns">
+  <button id="nxt">Next →</button>
+  <button id="rst">Reset</button>
+</div>
+<script>
+const SK="machines_mobile_v1";const MB=5;
+const CARDS=[
+  {q:"In a DC machine, a Generator converts ______ energy into ______ energy, while a Motor does the reverse.",choices:["Electrical → Mechanical; Mechanical → Electrical","Mechanical → Electrical; Electrical → Mechanical","Chemical → Electrical; Electrical → Chemical","Thermal → Mechanical; Mechanical → Thermal"],correct:1},
+  {q:"A DC Shunt motor has its field winding connected in parallel with the armature. Its main characteristics are:",choices:["Flux proportional to current, very high starting torque, dangerous without load","Constant flux, constant speed, medium torque — used in lathes, fans, pumps","No field winding at all, used only in elevators","Flux changes with load, used only for welding"],correct:1},
+  {q:"A DC Series motor has its field winding in series with the armature. Its main characteristics are:",choices:["Constant flux and speed, medium torque","Flux proportional to armature current, very high starting torque, dangerous without load — used in cranes, hoists, trains","No starting torque","Used exclusively for precision speed control"],correct:1},
+  {q:"In a DC Compound motor, what is the difference between Cumulative and Differential compounding?",choices:["Cumulative = series field aids shunt field; Differential = series field opposes shunt field","Cumulative = no series winding; Differential = no shunt winding","Cumulative = used only in generators; Differential = only in motors","There is no difference"],correct:0},
+  {q:"DC Compound motors are typically used in which application?",choices:["Wall clocks","Welding and punch presses","Ceiling fans only","Wireless communication"],correct:1},
+  {q:"A PMDC (Permanent Magnet DC) motor — key ADVANTAGE and DISADVANTAGE:",choices:["Advantage: high power; Disadvantage: large size","Advantage: small size, no field losses, high efficiency; Disadvantage: cannot control the field","Advantage: easy field control; Disadvantage: heavy and inefficient","Advantage: zero maintenance; Disadvantage: cannot be used as a motor"],correct:1},
+  {q:"Swinburne's Test (no-load test on a DC machine) is best described as:",choices:["Easy and fast, requires no load, but low accuracy and not suitable for large motors","The most accurate test, used only for huge motors","Requires running two machines back-to-back","Only measures armature resistance"],correct:0},
+  {q:"Hopkinson's Test (back-to-back test) is best described as:",choices:["A simple no-load test for small motors","Couples a motor and generator (back-to-back), for large motors, very accurate — calculates efficiency and losses","Can only be performed on synchronous machines","Destroys the machine being tested"],correct:1},
+  {q:"Main ADVANTAGES of DC machines compared to AC machines:",choices:["Lower cost and no maintenance","Very good speed control and high starting torque","They never produce sparks","No commutator or brushes needed"],correct:1},
+  {q:"Main DISADVANTAGES of DC machines:",choices:["Lots of maintenance, high cost, danger of sparking, and commutation problems","They cannot produce torque","They run only on AC supply","They have no moving parts"],correct:0},
+  {q:"Match DC machine type to typical application: Shunt DC, Series DC, Compound DC.",choices:["Shunt DC → tools/fans/printers; Series DC → conveyors/lathes; Compound DC → welding","Shunt DC → welding; Series DC → tools/fans; Compound DC → conveyors","Shunt DC → conveyors; Series DC → welding; Compound DC → tools/fans","All three types are interchangeable"],correct:0},
+  {q:"What is the purpose of Interpoles and Compensating Windings in a DC machine?",choices:["To increase speed beyond rated value","To help solve the commutation problem (caused by armature reaction and inductance effects)","To convert AC to DC","To reduce the number of brushes to zero"],correct:1},
+  {q:"A Split-Phase Induction Motor (single-phase) is characterized by:",choices:["High starting torque and high cost","Cheap, low starting current, but low starting torque; starting winding switches off after starting","Requires a capacitor for both starting and running","Used only in cranes and elevators"],correct:1},
+  {q:"A Capacitor-Start Induction Motor is characterized by:",choices:["Starting torque around 300% of rated, high starting torque but higher cost","Zero starting torque and very low cost","No capacitor is used at all","Used only for synchronous speed control"],correct:0},
+  {q:"A Permanent Split Capacitor (PSC) motor is characterized by:",choices:["High starting torque but short lifetime","Long lifetime, high power factor, smooth torque, but low/medium starting torque","No starting winding required","Highest starting torque of all single-phase motors"],correct:1},
+  {q:"A Capacitor-Run (Capacitor-Start-and-Run) Induction Motor is characterized by:",choices:["High starting torque AND high power factor, but high cost (two capacitors)","Lowest cost of all single-phase motor types","Cannot run continuously","No capacitors used"],correct:0},
+  {q:"Single-phase induction motors have a typical efficiency range of:",choices:["90-100%","50-70%","Less than 10%","Exactly 100%"],correct:1},
+  {q:"The synchronous speed (Ns) of an AC machine is given by:",choices:["Ns = P / 120f","Ns = 120f / P","Ns = f / P","Ns = 120 / (f×P)"],correct:1,exp:"Ns = 120f / P, where f is supply frequency (Hz) and P is the number of poles."},
+  {q:"A Squirrel Cage rotor (three-phase induction motor) is characterized by:",choices:["Simple and strong, low maintenance, but high starting current and medium starting torque — used in home tools, fans, pumps","Very low starting current and very high starting torque","Requires external resistors via slip rings","Used only in elevators and cranes"],correct:0},
+  {q:"A Wound Rotor (Slip Ring) induction motor is characterized by:",choices:["High starting torque and low starting current, but high cost and more maintenance — used in elevators or cranes","Simple, cheap, and maintenance-free","Cannot be started under load","Used only for fans and pumps"],correct:0},
+  {q:"The main losses in an induction motor include:",choices:["Copper losses (stator & rotor), core losses, and mechanical losses","Only copper losses","Only core losses in the rotor","Dielectric losses only"],correct:0},
+  {q:"The slip (S) of an induction motor is given by:",choices:["S = Nm / Ns","S = (Ns − Nm) / Ns × 100","S = Ns × Nm","S = Ns + Nm"],correct:1},
+  {q:"The rotor frequency fr in an induction motor relates to supply frequency fs and slip s by:",choices:["fr = fs / s","fr = s × fs","fr = fs + s","fr = fs − s"],correct:1},
+  {q:"The actual rotor mechanical speed Nm in terms of synchronous speed Ns and slip S is:",choices:["Nm = Ns / S","Nm = (1 − S)·Ns","Nm = (1 + S)·Ns","Nm = S·Ns"],correct:1},
+  {q:"The total real input power to a balanced three-phase load is given by:",choices:["Pin = VL·IL·cosθ","Pin = √3·VL·IL·cosθ","Pin = 3·VL·IL","Pin = VL·IL/√3·cosθ"],correct:1},
+  {q:"The total reactive power for a balanced three-phase load is given by:",choices:["Q = √3·VL·IL·sinθ","Q = VL·IL·cosθ","Q = 3·VL·IL·sinθ","Q = VL·IL/√3"],correct:0},
+  {q:"Machine efficiency (η) is defined as:",choices:["η = Pin / Pout","η = (Pout / Pin) × 100","η = Pout − Pin","η = Pin × Pout"],correct:1},
+  {q:"The conversion between horsepower and watts is:",choices:["1 hp = 1000 W","1 hp = 746 W","1 hp = 550 W","1 hp = 100 W"],correct:1},
+  {q:"In a three-phase synchronous generator, what are the roles of the stator and rotor?",choices:["Stator carries 3-phase windings (AC output); Rotor carries DC field winding (excitation)","Stator produces DC field; Rotor produces 3-phase AC output directly","Both produce DC fields","Neither produces a magnetic field"],correct:0},
+  {q:"A Salient Pole rotor is best suited for:",choices:["High speed, few poles, smooth cylindrical body, high cost","Low speed, large number of poles, low maintenance — typically used in hydro generators","Only single-phase machines","Applications requiring no excitation system"],correct:1},
+  {q:"A Cylindrical (smooth) rotor is best suited for:",choices:["Low speed, many poles, low maintenance","High speed, low number of poles, higher maintenance and cost — typical of steam/gas turbine generators","Only DC machines","Applications with no rotating parts"],correct:1},
+  {q:"The real output power of a synchronous generator (per phase, neglecting Ra) is given by:",choices:["Po = (3·V·EA / Xs)·sin(δ)","Po = V·EA·Xs·sin(δ)","Po = (3·V·EA)·cos(δ)/Xs","Po = V²/Xs"],correct:0},
+  {q:"Maximum power a synchronous generator can deliver occurs when δ = 90°, and equals:",choices:["Pmax = 3·V·EA / Xs","Pmax = V·EA","Pmax = 3·V²/Xs","Pmax = EA/Xs"],correct:0},
+  {q:"The terminal voltage VT relates to the internal EMF EA by:",choices:["VT = EA + (jXs + Ra)·Ia","VT = EA − (jXs + Ra)·Ia","VT = EA × (jXs + Ra)","VT = EA / Ia"],correct:1},
+  {q:"Voltage Regulation (VR) of a synchronous generator is defined as:",choices:["VR = (V_noload − V_fullload) / V_fullload × 100","VR = V_fullload / V_noload","VR = V_noload × V_fullload","VR = V_noload + V_fullload"],correct:0},
+  {q:"Why is a synchronous motor 'not self-starting,' and what is the common solution?",choices:["Rotor cannot instantly lock to rotating stator field at standstill; solution is damper (squirrel-cage-like) windings for induction-motor starting torque","Because it has no rotor; remove the stator","Because frequency is too high; reduce supply voltage to zero","There is no real problem — synchronous motors always self-start"],correct:0},
+  {q:"For a synchronous motor, how does field excitation affect power factor?",choices:["Under-excited → lagging PF; Normal → PF = 1; Over-excited → leading PF","Under-excited → leading PF; Over-excited → lagging PF","Excitation has no effect on PF","Under-excited → PF = 1 always"],correct:0},
+  {q:"A 'Synchronous Condenser' is best described as:",choices:["A synchronous motor running over-excited (no mechanical load) used purely for reactive power (leading PF) for PF correction","A capacitor bank used to start synchronous motors","A type of DC generator used in welding","A device to convert AC to DC for excitation systems"],correct:0},
+  {q:"'Hunting' in a synchronous motor refers to:",choices:["A manufacturing defect in the stator windings","Oscillation of the rotor around its steady-state position after a sudden load change — prevented by damper windings","The process of finding the correct excitation current","A type of insulation failure"],correct:1},
+  {q:"Cross-field machines (Amplidyne and Metadyne) generally offer which trade-off?",choices:["Very high power gain and good transient response, but large size and higher maintenance","Small size and zero maintenance, but very low gain","High efficiency with no drawbacks","They cannot provide any power amplification"],correct:0}
+];
+let bx=[],tt=0,cr=0,lx=-1,dn=false,ci=0;
+function ld(){const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);bx=d.bx||CARDS.map(()=>0);tt=d.tt||0;cr=d.cr||0;}else bx=CARDS.map(()=>0);}
+function sv(){localStorage.setItem(SK,JSON.stringify({bx,tt,cr}));}
+function pk(){const w=CARDS.map((_,i)=>Math.max(1,(MB+1)-bx[i]));const t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0){if(i===lx&&CARDS.length>1)return pk();return i;}}return 0;}
+function st(){const p=tt?Math.round(cr/tt*100):0;const m=bx.filter(b=>b>=MB).length;document.getElementById('stats').innerHTML=`<div class="sb"><div class="v">${CARDS.length}</div><div class="l">Cards</div></div><div class="sb"><div class="v">${tt}</div><div class="l">Done</div></div><div class="sb"><div class="v">${p}%</div><div class="l">Score</div></div><div class="sb"><div class="v">${m}</div><div class="l">Mastered</div></div>`;}
+function pl(i){const L=['New','L1','L2','L3','L4','Done'];document.getElementById('boxes').innerHTML=L.map((l,j)=>`<span class="pill${bx[i]===j?' on':''}">${l}</span>`).join('');}
+function rnd(){dn=false;ci=pk();lx=ci;const c=CARDS[ci];document.getElementById('cn').textContent=`Card ${ci+1} of ${CARDS.length} · Box ${bx[ci]}/${MB}`;document.getElementById('q').textContent=c.q;const ex=document.getElementById('exp');ex.textContent=c.exp||'';ex.className='exp';document.getElementById('nxt').style.display='none';const ch=document.getElementById('choices');ch.innerHTML='';c.choices.forEach((t,i)=>{const d=document.createElement('div');d.className='ch';d.textContent=String.fromCharCode(65+i)+'. '+t;d.addEventListener('click',()=>ans(i));ch.appendChild(d);});pl(ci);st();}
+function ans(s){if(dn)return;dn=true;const c=CARDS[ci];document.querySelectorAll('.ch').forEach((el,i)=>{el.classList.add('disabled');if(i===c.correct)el.classList.add('correct');else if(i===s)el.classList.add('wrong');});tt++;if(s===c.correct){cr++;bx[ci]=Math.min(MB,bx[ci]+1);}else bx[ci]=0;sv();document.getElementById('exp').classList.add('show');document.getElementById('nxt').style.display='flex';pl(ci);st();}
+document.getElementById('nxt').addEventListener('click',rnd);
+document.getElementById('rst').addEventListener('click',()=>{if(confirm('Reset all progress?')){localStorage.removeItem(SK);ld();rnd();}});
+ld();rnd();
+</script>
+</body>
+</html>

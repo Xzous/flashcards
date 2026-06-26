@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Signals &amp; Systems — Flashcards</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--accent:#38bdf8;--good:#34d399;--bad:#f87171;--text:#e2e8f0;--muted:#94a3b8;--border:#334155}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;padding:10px 10px 40px}
+.back{display:flex;align-items:center;color:var(--accent);text-decoration:none;font-size:.9rem;min-height:44px;padding:8px 0;margin-bottom:4px}
+h1{text-align:center;color:var(--accent);font-size:1.1rem;font-weight:700;margin-bottom:12px;line-height:1.35;padding:0 4px}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.sb{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 12px;text-align:center;min-width:62px}
+.sb .v{font-size:1.25rem;font-weight:700;color:var(--accent)}
+.sb .l{font-size:.62rem;color:var(--muted);text-transform:uppercase}
+.fc{background:var(--card);border:1px solid var(--border);border-radius:12px;max-width:700px;margin:0 auto 12px;padding:15px}
+.cn{font-size:.7rem;color:var(--muted);margin-bottom:8px}
+.q{font-size:1rem;line-height:1.6;margin-bottom:15px}
+.choices{display:flex;flex-direction:column;gap:10px}
+.ch{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:13px 13px;cursor:pointer;font-size:1rem;line-height:1.45;touch-action:manipulation;user-select:none;min-height:44px;display:flex;align-items:center}
+.ch:active:not(.disabled){border-color:var(--accent);background:#162a38}
+.ch.correct{border-color:var(--good);background:#0d2e20;color:var(--good)}
+.ch.wrong{border-color:var(--bad);background:#2e0d0d;color:var(--bad)}
+.ch.disabled{cursor:default}
+.exp{margin-top:13px;padding:11px;background:#0d1f35;border-left:3px solid var(--accent);border-radius:6px;font-size:.88rem;line-height:1.6;color:var(--muted);display:none}
+.exp.show{display:block}
+.boxes{display:flex;gap:5px;justify-content:center;margin-top:11px;flex-wrap:wrap}
+.pill{padding:3px 9px;border-radius:12px;font-size:.68rem;border:1px solid var(--border);color:var(--muted)}
+.pill.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+.btns{display:flex;gap:10px;justify-content:center;margin-top:13px}
+button{padding:12px 22px;border:none;border-radius:10px;cursor:pointer;font-size:1rem;font-weight:600;min-height:48px;touch-action:manipulation}
+#nxt{background:var(--accent);color:#0f172a;display:none;flex:1;max-width:180px}
+#rst{background:var(--border);color:var(--text)}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">‹ All Subjects</a>
+<h1>Signals &amp; Systems — Flashcards (MCQ)</h1>
+<div class="stats" id="stats"></div>
+<div class="fc">
+  <div class="cn" id="cn"></div>
+  <div class="q" id="q"></div>
+  <div class="choices" id="choices"></div>
+  <div class="exp" id="exp"></div>
+  <div class="boxes" id="boxes"></div>
+</div>
+<div class="btns">
+  <button id="nxt">Next →</button>
+  <button id="rst">Reset</button>
+</div>
+<script>
+const SK="signals_mobile_v1";const MB=5;
+const CARDS=[
+  {q:"A periodic signal x(t) satisfies x(t) = x(t + T) for all t. The fundamental period T0 is:",choices:["The largest T for which the equation holds","The smallest positive T for which x(t) = x(t+T)","Equal to the signal's amplitude","T0 = 2π always"],correct:1},
+  {q:"The period of a sum of sinusoids cos(2t) + cos(3t) is found by:",choices:["Adding the individual periods: T = T1 + T2","Taking LCM of individual periods T1=π and T2=2π/3 → LCM=2π","Multiplying the individual periods","Taking the minimum of T1 and T2"],correct:1,exp:"T1=2π/2=π, T2=2π/3. LCM(π, 2π/3)=2π. So the combined period is 2π."},
+  {q:"An EVEN signal satisfies x(−t) = x(t). An ODD signal satisfies:",choices:["x(−t) = x(t)","x(−t) = −x(t)","x(t) = 0 for all t","x(t) is periodic"],correct:1},
+  {q:"An ENERGY signal has finite total energy E < ∞ and its average power P equals:",choices:["P = E","P = ∞","P = 0 (finite energy, infinite duration → zero average power)","P = E/2"],correct:2,exp:"For an energy signal, E<∞ but power P=lim(T→∞) E/T = 0."},
+  {q:"A POWER signal has finite average power P > 0 and its total energy E equals:",choices:["E = P·T for some finite T","E = ∞ (power signal extends over infinite time)","E = 0 always","E = P"],correct:1},
+  {q:"The unit impulse function δ(t) has the SIFTING property:",choices:["∫x(t)δ(t−t0)dt = x(0)","∫x(t)δ(t−t0)dt = x(t0)","∫δ(t)dt = 0","δ(t) = u(t) − u(t−1)"],correct:1,exp:"Sifting property: ∫₋∞^∞ x(t)·δ(t−t₀)dt = x(t₀)."},
+  {q:"The unit step function u(t) relates to the impulse δ(t) by:",choices:["u(t) = d/dt[δ(t)]","δ(t) = d/dt[u(t)]","u(t) = ∫δ(t)dt only if t>1","u(t) = δ(t−1)"],correct:1},
+  {q:"A system is LINEAR if and only if:",choices:["It satisfies superposition (additivity + homogeneity): if x1→y1 and x2→y2, then ax1+bx2→ay1+by2","It has constant coefficients","Its output is always bounded","It has zero initial conditions"],correct:0},
+  {q:"A system is TIME-INVARIANT if:",choices:["A time shift in the input causes an equal time shift in the output: x(t−t0) → y(t−t0)","The system output never changes","The system has no memory","The transfer function is constant for all frequencies"],correct:0},
+  {q:"A system is CAUSAL if:",choices:["Its output depends on future inputs","Its output at time t depends only on present and past inputs (not future inputs)","Its impulse response h(t) = 0 for all t","It has infinite memory"],correct:1},
+  {q:"A system is BIBO stable if:",choices:["A bounded input always produces an unbounded output","A bounded input always produces a bounded output","The system has only real poles","The impulse response is infinite in duration"],correct:1},
+  {q:"For an LTI system, the output y(t) is computed as the convolution:",choices:["y(t) = x(t) · h(t) (multiplication)","y(t) = x(t) * h(t) = ∫x(τ)h(t−τ)dτ","y(t) = x(t) + h(t)","y(t) = d/dt[x(t)]·h(t)"],correct:1},
+  {q:"Convolution is commutative. This means:",choices:["x(t)*h(t) = h(t)*x(t)","x(t)*h(t) ≠ h(t)*x(t) in general","Convolution order matters for LTI systems","x(t)*h(t) = x(t)·h(t)"],correct:0},
+  {q:"For an LTI system with impulse response h(t), the condition for BIBO stability is:",choices:["h(t) must be zero for all t","∫|h(t)|dt < ∞ (absolutely integrable)","h(t) must be periodic","∫h(t)dt = 1"],correct:1},
+  {q:"For a CAUSAL LTI system, the impulse response h(t) satisfies:",choices:["h(t) = 0 for t < 0","h(t) = 0 for t > 0","h(t) is always periodic","h(t) must equal u(t)"],correct:0},
+  {q:"The convolution x(t) * δ(t) equals:",choices:["δ(t)","0","x(t) (the impulse is the identity for convolution)","1"],correct:2},
+  {q:"The Fourier Series fundamental frequency ω0 for a periodic signal with period T is:",choices:["ω0 = T/(2π)","ω0 = 2π/T","ω0 = 1/T","ω0 = π/T"],correct:1},
+  {q:"For a real ODD periodic signal, its Fourier Series coefficients cn are:",choices:["Real and even-symmetric","Purely imaginary (cn are imaginary)","Zero for all n","Positive for all n"],correct:1},
+  {q:"Parseval's Theorem for periodic signals states:",choices:["The total power equals the sum of squared magnitudes of Fourier coefficients: P = Σ|cn|²","The signal energy equals zero","cn = x(0) for all n","The signal must be even"],correct:0},
+  {q:"The Gibbs phenomenon occurs when:",choices:["A signal is band-limited","Truncating the Fourier series of a discontinuous signal causes overshoot (~9%) near discontinuities","The Fourier transform does not exist","The signal is non-periodic"],correct:1},
+  {q:"The Fourier Transform X(jω) of a continuous-time signal x(t) is defined as:",choices:["X(jω) = ∫x(t)e^(+jωt)dt","X(jω) = ∫x(t)e^(−jωt)dt","X(jω) = Σx[n]e^(−jωn)","X(jω) = ∫x(t)cos(ωt)dt"],correct:1},
+  {q:"The Fourier Transform of a time-shifted signal x(t − t0) is:",choices:["e^(jωt0)·X(jω)","e^(−jωt0)·X(jω) (linear phase shift)","X(jω − t0)","X(jω)/t0"],correct:1},
+  {q:"Multiplication in time (modulation) x(t)·e^(jω0t) corresponds to what in frequency?",choices:["Division by ω0","A shift in frequency: X(j(ω − ω0)) — convolution with impulse at ω0","No change in frequency domain","A time delay"],correct:1},
+  {q:"The Convolution theorem states that convolution in time corresponds to:",choices:["Addition in frequency","Multiplication in frequency: F{x(t)*h(t)} = X(jω)·H(jω)","Convolution in frequency as well","Division in frequency"],correct:1},
+  {q:"The Fourier Transform of the impulse δ(t) is:",choices:["0","∞","1 (flat spectrum for all ω)","jω"],correct:2,exp:"F{δ(t)} = ∫δ(t)e^(−jωt)dt = e^0 = 1. A perfect impulse has flat spectrum."},
+  {q:"The differentiation property of the Fourier Transform states:",choices:["F{dx/dt} = X(jω)/jω","F{dx/dt} = jω·X(jω)","F{dx/dt} = X(jω)²","F{dx/dt} = X(−jω)"],correct:1},
+  {q:"The Fourier Transform of a rectangular pulse rect(t/τ) is:",choices:["Another rectangular pulse","τ·sinc(ωτ/2) — a sinc function in frequency","A triangle in frequency","An impulse at ω=0"],correct:1},
+  {q:"Parseval's Theorem for the Fourier Transform (Energy Spectral Density) states:",choices:["∫|x(t)|²dt = (1/2π)∫|X(jω)|²dω","∫x(t)dt = X(0)","∫|X(jω)|dω = 1","Energy is always infinite"],correct:0},
+  {q:"The Laplace Transform X(s) of a signal x(t) is defined as (one-sided):",choices:["X(s) = ∫₀^∞ x(t)e^(st)dt","X(s) = ∫₀^∞ x(t)e^(−st)dt","X(s) = Σx[n]z^(−n)","X(s) = ∫₋∞^∞ x(t)e^(−jωt)dt"],correct:1},
+  {q:"The Laplace Transform of e^(−at)u(t) is:",choices:["1/(s−a)","a/(s+a)","1/(s+a), with ROC: Re(s) > −a","s/(s+a)"],correct:2,exp:"L{e^(−at)u(t)} = 1/(s+a), ROC: Re(s) > −a."},
+  {q:"For an LTI system, the transfer function H(s) is defined as:",choices:["H(s) = X(s) + Y(s)","H(s) = Y(s)/X(s) — ratio of output Laplace transform to input Laplace transform","H(s) = X(s)/Y(s)","H(s) = Y(s)·X(s)"],correct:1},
+  {q:"A causal LTI system is BIBO stable if and only if (in terms of H(s) poles):",choices:["All poles of H(s) are in the Right Half Plane","All poles of H(s) are in the Left Half Plane (negative real parts)","At least one pole is at the origin","All poles are purely imaginary"],correct:1},
+  {q:"The Initial Value Theorem for the Laplace Transform states:",choices:["x(0⁺) = lim(s→0) s·X(s)","x(0⁺) = lim(s→∞) s·X(s)","x(0⁺) = X(0)","x(0⁺) = lim(t→∞) x(t)"],correct:1},
+  {q:"The Final Value Theorem states x(∞) = lim(t→∞) x(t) = ?",choices:["lim(s→∞) s·X(s)","lim(s→0) s·X(s) (valid if all poles of s·X(s) are in LHP)","lim(s→0) X(s)","lim(s→jω) X(s)"],correct:1},
+  {q:"The Z-Transform X(z) of a discrete-time signal x[n] is defined as:",choices:["X(z) = Σ x[n]·z^n","X(z) = Σ x[n]·z^(−n)","X(z) = ∫x(t)z^(−t)dt","X(z) = Σ x[n]·e^(−jωn)"],correct:1},
+  {q:"The Z-Transform of the unit step u[n] is:",choices:["z/(z+1)","1/(z−1)","z/(z−1), ROC: |z|>1","1/z"],correct:2,exp:"Z{u[n]} = z/(z−1), ROC |z|>1."},
+  {q:"A causal discrete-time LTI system is BIBO stable if and only if:",choices:["All poles of H(z) are outside the unit circle","All poles of H(z) are inside the unit circle (|z| < 1)","All poles are on the unit circle","There are no poles"],correct:1},
+  {q:"The Nyquist-Shannon Sampling Theorem states that to avoid aliasing, the sampling frequency fs must satisfy:",choices:["fs ≥ fmax (at least the maximum frequency)","fs ≥ 2·fmax (at least twice the maximum frequency — the Nyquist rate)","fs ≤ 2·fmax","fs = fmax"],correct:1},
+  {q:"Aliasing occurs when:",choices:["The sampling rate is too high","The signal is sampled below the Nyquist rate (fs < 2·fmax) — high-frequency components appear as lower frequencies","The signal has too much energy","The signal is perfectly bandlimited"],correct:1},
+  {q:"When a signal x(t) is sampled at rate fs, its spectrum X(jω) becomes:",choices:["Identical to the original, unchanged","A periodic repetition of X(jω) with period 2πfs — copies of X(jω) shifted by multiples of ωs","A single impulse at ω=0","The derivative of X(jω)"],correct:1},
+  {q:"The DTFT (Discrete-Time Fourier Transform) differs from the DFT (Discrete Fourier Transform) in that:",choices:["They are identical in all cases","DTFT is defined for infinite sequences and gives a continuous spectrum; DFT is defined for finite-length sequences and gives a discrete frequency spectrum","DTFT uses z instead of e^(jω)","DFT is always more accurate than DTFT"],correct:1},
+  {q:"Time reversal of x(t) → x(−t) corresponds to what in frequency?",choices:["X(jω)·(−1)","X(−jω) — frequency reversal","X(jω)/2","No change"],correct:1},
+  {q:"Time scaling: if x(t) → x(at) with |a|>1 (compression in time), then in frequency:",choices:["The spectrum compresses as well","The spectrum expands (bandwidth increases): X(jω/a)/|a|","The spectrum shifts by a","The spectrum is unchanged"],correct:1},
+  {q:"The autocorrelation Rxx(τ) of a signal x(t) is defined as:",choices:["Rxx(τ) = x(τ)·x(τ)","Rxx(τ) = ∫x(t)·x(t+τ)dt — it measures similarity of the signal with a time-shifted version of itself","Rxx(τ) = x(τ) * x(τ)","Rxx(τ) = |X(jω)|²"],correct:1},
+  {q:"Euler's formula relating complex exponential to trigonometric functions is:",choices:["e^(jθ) = cos(θ) − j·sin(θ)","e^(jθ) = cos(θ) + j·sin(θ)","e^(jθ) = sin(θ) + j·cos(θ)","e^(jθ) = j·cos(θ)"],correct:1},
+  {q:"For a first-order LPF with transfer function H(s) = 1/(1 + sRC), the −3dB cutoff frequency is:",choices:["ωc = RC","ωc = 1/(RC)","ωc = RC/2π","ωc = 2πRC"],correct:1},
+  {q:"State-space representation: the A matrix (system matrix) in ẋ = Ax + Bu, y = Cx + Du represents:",choices:["The input-output relationship directly","The system dynamics — how the state evolves over time (also called the 'dynamics matrix')","The output matrix","The feedforward gain"],correct:1},
+  {q:"A signal x[n] = (0.5)^n · u[n]. As n→∞, x[n]:",choices:["Grows without bound","Oscillates","Decays to zero (stable, exponentially decreasing)","Remains constant at 1"],correct:2},
+  {q:"Cross-correlation Rxy(τ) between x(t) and y(t) measures:",choices:["The energy of x(t)·y(t)","The similarity between x and a time-shifted version of y — used in signal detection and radar","The convolution of x and y","The autocorrelation of x+y"],correct:1},
+  {q:"An LTI system with impulse response h(t) = e^(−3t)u(t). Is this system BIBO stable?",choices:["No — h(t) grows without bound","Yes — ∫|h(t)|dt = 1/3 < ∞ (absolutely integrable → BIBO stable)","Cannot determine from h(t)","Only stable if input is a step"],correct:1,exp:"∫₀^∞ e^(−3t)dt = 1/3 < ∞ → absolutely integrable → BIBO stable."},
+  {q:"The transfer function of a causal LTI system with input-output relation y'(t) + 3y(t) = x(t) is:",choices:["H(s) = s+3","H(s) = 1/(s+3)","H(s) = s/(s+3)","H(s) = 3/s"],correct:1,exp:"Taking Laplace: (s+3)Y(s) = X(s) → H(s) = Y(s)/X(s) = 1/(s+3). Pole at s=−3 (LHP) → stable."},
+  {q:"A discrete-time system y[n] = x[n] + x[n−1]. Its Z-transform transfer function H(z) is:",choices:["H(z) = 1 − z^(−1)","H(z) = 1 + z^(−1) = (z+1)/z","H(z) = z","H(z) = 1/z"],correct:1,exp:"Z{y[n]} = X(z) + z^(−1)X(z) → H(z) = 1 + z^(−1) = (z+1)/z. Zero at z=−1, pole at z=0 (inside unit circle → stable)."},
+  {q:"A signal x(t) = cos(2π·100t) is sampled at fs = 150 Hz. What frequency does the alias appear at?",choices:["50 Hz","100 Hz","150 Hz","75 Hz"],correct:0,exp:"fs=150 Hz < 2×100=200 Hz (below Nyquist). Alias = |100 − 150| = 50 Hz."},
+  {q:"The energy spectral density (ESD) Sxx(ω) of an energy signal is:",choices:["Sxx(ω) = X(jω) + X*(jω)","Sxx(ω) = |X(jω)|² — the squared magnitude of the Fourier transform","Sxx(ω) = X(jω)·X(jω+1)","Sxx(ω) = Re{X(jω)}"]  ,correct:1},
+  {q:"The integration property of the Laplace Transform states:",choices:["L{∫x(t)dt} = s·X(s)","L{∫x(t)dt} = X(s)/s","L{∫x(t)dt} = X(s)²","L{∫x(t)dt} = X(s+1)"],correct:1}
+];
+let bx=[],tt=0,cr=0,lx=-1,dn=false,ci=0;
+function ld(){const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);bx=d.bx||CARDS.map(()=>0);tt=d.tt||0;cr=d.cr||0;}else bx=CARDS.map(()=>0);}
+function sv(){localStorage.setItem(SK,JSON.stringify({bx,tt,cr}));}
+function pk(){const w=CARDS.map((_,i)=>Math.max(1,(MB+1)-bx[i]));const t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0){if(i===lx&&CARDS.length>1)return pk();return i;}}return 0;}
+function st(){const p=tt?Math.round(cr/tt*100):0;const m=bx.filter(b=>b>=MB).length;document.getElementById('stats').innerHTML=`<div class="sb"><div class="v">${CARDS.length}</div><div class="l">Cards</div></div><div class="sb"><div class="v">${tt}</div><div class="l">Done</div></div><div class="sb"><div class="v">${p}%</div><div class="l">Score</div></div><div class="sb"><div class="v">${m}</div><div class="l">Mastered</div></div>`;}
+function pl(i){const L=['New','L1','L2','L3','L4','Done'];document.getElementById('boxes').innerHTML=L.map((l,j)=>`<span class="pill${bx[i]===j?' on':''}">${l}</span>`).join('');}
+function rnd(){dn=false;ci=pk();lx=ci;const c=CARDS[ci];document.getElementById('cn').textContent=`Card ${ci+1} of ${CARDS.length} · Box ${bx[ci]}/${MB}`;document.getElementById('q').textContent=c.q;const ex=document.getElementById('exp');ex.textContent=c.exp||'';ex.className='exp';document.getElementById('nxt').style.display='none';const ch=document.getElementById('choices');ch.innerHTML='';c.choices.forEach((t,i)=>{const d=document.createElement('div');d.className='ch';d.textContent=String.fromCharCode(65+i)+'. '+t;d.addEventListener('click',()=>ans(i));ch.appendChild(d);});pl(ci);st();}
+function ans(s){if(dn)return;dn=true;const c=CARDS[ci];document.querySelectorAll('.ch').forEach((el,i)=>{el.classList.add('disabled');if(i===c.correct)el.classList.add('correct');else if(i===s)el.classList.add('wrong');});tt++;if(s===c.correct){cr++;bx[ci]=Math.min(MB,bx[ci]+1);}else bx[ci]=0;sv();document.getElementById('exp').classList.add('show');document.getElementById('nxt').style.display='flex';pl(ci);st();}
+document.getElementById('nxt').addEventListener('click',rnd);
+document.getElementById('rst').addEventListener('click',()=>{if(confirm('Reset all progress?')){localStorage.removeItem(SK);ld();rnd();}});
+ld();rnd();
+</script>
+</body>
+</html>

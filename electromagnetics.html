@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Electromagnetics — Flashcards</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--accent:#38bdf8;--good:#34d399;--bad:#f87171;--text:#e2e8f0;--muted:#94a3b8;--border:#334155}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;padding:10px 10px 40px}
+.back{display:flex;align-items:center;color:var(--accent);text-decoration:none;font-size:.9rem;min-height:44px;padding:8px 0;margin-bottom:4px}
+h1{text-align:center;color:var(--accent);font-size:1.1rem;font-weight:700;margin-bottom:12px;line-height:1.35;padding:0 4px}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.sb{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 12px;text-align:center;min-width:62px}
+.sb .v{font-size:1.25rem;font-weight:700;color:var(--accent)}
+.sb .l{font-size:.62rem;color:var(--muted);text-transform:uppercase}
+.fc{background:var(--card);border:1px solid var(--border);border-radius:12px;max-width:700px;margin:0 auto 12px;padding:15px}
+.cn{font-size:.7rem;color:var(--muted);margin-bottom:8px}
+.q{font-size:1rem;line-height:1.6;margin-bottom:15px}
+.choices{display:flex;flex-direction:column;gap:10px}
+.ch{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:13px 13px;cursor:pointer;font-size:1rem;line-height:1.45;touch-action:manipulation;user-select:none;min-height:44px;display:flex;align-items:center}
+.ch:active:not(.disabled){border-color:var(--accent);background:#162a38}
+.ch.correct{border-color:var(--good);background:#0d2e20;color:var(--good)}
+.ch.wrong{border-color:var(--bad);background:#2e0d0d;color:var(--bad)}
+.ch.disabled{cursor:default}
+.exp{margin-top:13px;padding:11px;background:#0d1f35;border-left:3px solid var(--accent);border-radius:6px;font-size:.88rem;line-height:1.6;color:var(--muted);display:none}
+.exp.show{display:block}
+.boxes{display:flex;gap:5px;justify-content:center;margin-top:11px;flex-wrap:wrap}
+.pill{padding:3px 9px;border-radius:12px;font-size:.68rem;border:1px solid var(--border);color:var(--muted)}
+.pill.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+.btns{display:flex;gap:10px;justify-content:center;margin-top:13px}
+button{padding:12px 22px;border:none;border-radius:10px;cursor:pointer;font-size:1rem;font-weight:600;min-height:48px;touch-action:manipulation}
+#nxt{background:var(--accent);color:#0f172a;display:none;flex:1;max-width:180px}
+#rst{background:var(--border);color:var(--text)}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">‹ All Subjects</a>
+<h1>Electromagnetics — Flashcards (MCQ)</h1>
+<div class="stats" id="stats"></div>
+<div class="fc">
+  <div class="cn" id="cn"></div>
+  <div class="q" id="q"></div>
+  <div class="choices" id="choices"></div>
+  <div class="exp" id="exp"></div>
+  <div class="boxes" id="boxes"></div>
+</div>
+<div class="btns">
+  <button id="nxt">Next →</button>
+  <button id="rst">Reset</button>
+</div>
+<script>
+const SK="electromagnetics_mobile_v1";const MB=5;
+const CARDS=[
+  {q:"The GRADIENT of a scalar field V (∇V) produces:",choices:["A scalar equal to the rate of change","A vector pointing in the direction of maximum rate of increase of V","A scalar equal to V²","The divergence of V"],correct:1},
+  {q:"The DIVERGENCE of a vector field A (∇·A) represents:",choices:["The rotation or curl of A","A vector field perpendicular to A","A scalar measuring the net outward flux per unit volume at a point","The gradient of |A|"],correct:2},
+  {q:"The CURL of a vector field A (∇×A) represents:",choices:["The net outward flux of A","A scalar measure of field strength","A vector measuring the rotation/circulation of A at a point","The divergence of A squared"],correct:2},
+  {q:"The Divergence Theorem relates a volume integral to a surface integral:",choices:["∭(∇·A)dV = ∯A·dS (over the closed surface bounding the volume)","∮A·dl = ∬(∇×A)·dS","∇²V = ∇·∇V","∭∇×A dV = ∮A dl"],correct:0,exp:"Divergence (Gauss's) Theorem: ∭_V (∇·A)dV = ∯_S A·dS."},
+  {q:"Stokes' Theorem relates a surface integral of curl to a line integral:",choices:["∯A·dS = ∭∇·A dV","∬(∇×A)·dS = ∮A·dl (around the boundary curve C)","∇×(∇V) = 0","∮A·dl = ∭A dV"],correct:1,exp:"Stokes' Theorem: ∬_S (∇×A)·dS = ∮_C A·dl."},
+  {q:"The Laplacian of a scalar V (∇²V) in Cartesian coordinates is:",choices:["∂V/∂x + ∂V/∂y + ∂V/∂z","∂²V/∂x² + ∂²V/∂y² + ∂²V/∂z²","(∂V/∂x)² + (∂V/∂y)²","∇·V"],correct:1},
+  {q:"Coulomb's Law gives the force between two point charges Q1 and Q2 separated by distance r:",choices:["F = Q1·Q2·r / (4πε0)","F = Q1·Q2 / (4πε0·r²) directed along the line joining them","F = Q1 + Q2 / (4πε0·r)","F = Q1·Q2·4πε0·r²"],correct:1},
+  {q:"The electric field E due to a point charge Q at distance r is:",choices:["E = Q/(4πε0·r) r̂","E = Q/(4πε0·r²) r̂","E = 4πε0·Q·r²","E = Q·r/(4πε0)"],correct:1},
+  {q:"Gauss's Law (integral form) for the electric field states:",choices:["∮E·dl = −dΦB/dt","∯E·dS = Qenc/ε0 (total flux through a closed surface equals enclosed charge divided by ε0)","∯E·dS = 0 always","∮H·dl = Ienc"],correct:1},
+  {q:"Inside a hollow conducting shell with no internal charge, the electric field is:",choices:["Equal to the external field","Maximum at the center","Zero (E = 0 inside a conductor — Faraday cage effect)","Directed radially inward"],correct:2},
+  {q:"The electric flux density D relates to E and permittivity ε by:",choices:["D = E/ε","D = ε0·E (in free space); D = ε0·εr·E (in a dielectric medium)","D = E·ε0²","D = εr·E only"],correct:1},
+  {q:"The electric potential V due to a point charge Q at distance r is:",choices:["V = Q·r/(4πε0)","V = Q/(4πε0·r)","V = Q/(4πε0·r²)","V = 4πε0·Q/r"],correct:1},
+  {q:"The relationship between electric field E and potential V is:",choices:["E = ∫V dt","E = −∇V (E is the negative gradient of V)","V = −∇E","E = ∇V"],correct:1},
+  {q:"Equipotential surfaces are always:",choices:["Parallel to the electric field lines","Perpendicular to the electric field lines (E ⊥ to equipotentials)","Identical to the field lines","Surfaces of maximum E"],correct:1},
+  {q:"For a parallel-plate capacitor with area A, separation d, and permittivity ε, the capacitance C is:",choices:["C = εd/A","C = ε·A/d","C = A/(εd²)","C = d/(ε·A)"],correct:1},
+  {q:"Inserting a dielectric (εr > 1) into a capacitor (at constant voltage) causes the capacitance to:",choices:["Decrease by factor εr","Increase by factor εr (C = ε0·εr·A/d)","Remain unchanged","Become zero"],correct:1},
+  {q:"The energy density stored in an electric field E is:",choices:["wE = ε|E|","wE = ½ε|E|² (energy per unit volume)","wE = |E|²/(2ε)","wE = ε²|E|"],correct:1,exp:"Electric energy density: wE = ½ε|E|² J/m³."},
+  {q:"The Biot-Savart Law gives the magnetic field dH produced by a current element I·dl:",choices:["dH = I·dl × r̂ / (4πr²)","dH = I·dl / (4πr)","dH = I·dl·r / (4π)","dH = I × dl / r"],correct:0},
+  {q:"Ampere's Law (magnetostatics, integral form) states:",choices:["∮H·dl = 0","∮H·dl = Ienc (the line integral of H around a closed loop equals the enclosed current)","∯B·dS = Ienc","∮E·dl = Ienc"],correct:1},
+  {q:"The magnetic field H inside a long solenoid with n turns/meter carrying current I is:",choices:["H = μ0·n·I","H = n·I (uniform field inside; H = nI A/m)","H = n·I/(2π)","H = I/(n·μ0)"],correct:1,exp:"H = nI inside a solenoid, where n = N/ℓ (turns per meter)."},
+  {q:"The relationship between B (flux density) and H (field intensity) in a linear medium is:",choices:["B = H/μ","B = μ·H, where μ = μ0·μr","H = μ0·B","B = μ0·H²"],correct:1},
+  {q:"The magnetic Gauss's Law ∇·B = 0 means:",choices:["Magnetic monopoles exist","There are no magnetic monopoles — magnetic field lines always form closed loops","B is always zero","B is always constant"],correct:1},
+  {q:"The Lorentz Force on a charge q moving with velocity v in fields E and B is:",choices:["F = q(E × B)","F = q(E + v × B)","F = q·v·B only","F = q·E·v"],correct:1},
+  {q:"The inductance L of a solenoid with N turns, cross-sectional area A, length ℓ, and permeability μ is:",choices:["L = N·μ·A/ℓ","L = N²·μ·A/ℓ","L = N·μ/A·ℓ","L = μ·A/(N·ℓ)"],correct:1,exp:"L = N²μA/ℓ. Note N² because both flux linkage and turns count contribute."},
+  {q:"The energy density stored in a magnetic field H is:",choices:["wH = μ|H|","wH = ½μ|H|² (energy per unit volume)","wH = |H|²/(μ)","wH = 2μ|H|²"],correct:1},
+  {q:"Faraday's Law of Electromagnetic Induction states:",choices:["emf = dΦ/dt","emf = −dΦB/dt (the induced emf equals the negative rate of change of magnetic flux)","emf = ΦB/t","emf = μ0·dI/dt"],correct:1},
+  {q:"Lenz's Law states that the direction of induced current is such that:",choices:["It reinforces the change in flux","It opposes the change in flux that caused it (the negative sign in Faraday's law)","It is always clockwise","It is always in the direction of the external field"],correct:1},
+  {q:"Mutual inductance M between two coils: the emf induced in coil 2 due to changing current I1 in coil 1 is:",choices:["emf2 = M·I1","emf2 = −M·dI1/dt","emf2 = M·dI1² /dt","emf2 = I1/M"],correct:1},
+  {q:"Maxwell's equation ∇·D = ρv is the differential form of:",choices:["Faraday's Law","Gauss's Law for electric fields (ρv is the volume charge density)","Ampere's Law","The magnetic Gauss's Law"],correct:1},
+  {q:"Maxwell's equation ∇·B = 0 states:",choices:["There are free magnetic charges","There are no magnetic monopoles (magnetic flux lines are always closed)","B is always zero in free space","B equals D in free space"],correct:1},
+  {q:"Maxwell's equation ∇×E = −∂B/∂t is the differential form of:",choices:["Ampere's Law","Gauss's Law","Faraday's Law — a time-varying B induces E","The continuity equation"],correct:2},
+  {q:"Maxwell's equation ∇×H = J + ∂D/∂t: the term ∂D/∂t is called:",choices:["The magnetic current density","The displacement current density — added by Maxwell to complete Ampere's Law","The conduction current density","The Poynting vector"],correct:1,exp:"Maxwell added ∂D/∂t (displacement current) to Ampere's Law, which predicts electromagnetic waves."},
+  {q:"At a boundary between two media, the tangential component of E is:",choices:["Discontinuous by the surface charge density","Continuous: E1t = E2t","Always zero","Equal to D normal component"],correct:1},
+  {q:"At a boundary between two media, the normal component of B is:",choices:["Always discontinuous","Continuous: B1n = B2n (since ∇·B = 0)","Always zero","Equal to H tangential"],correct:1},
+  {q:"A uniform plane wave in free space is a TEM wave. TEM means:",choices:["Transverse Electric and Magnetic — both E and B are perpendicular to the direction of propagation","Transverse Electric only","Transverse Magnetic only","Total Energy Minimum"],correct:0},
+  {q:"The speed of light in free space c is given by:",choices:["c = μ0·ε0","c = 1/√(μ0·ε0) ≈ 3×10⁸ m/s","c = √(μ0/ε0)","c = ε0/μ0"],correct:1},
+  {q:"The intrinsic impedance of free space η0 is:",choices:["η0 = √(ε0/μ0) ≈ 1/377 Ω","η0 = √(μ0/ε0) ≈ 377 Ω","η0 = μ0·ε0 = 120π Ω","η0 = 50 Ω"],correct:1,exp:"η0 = √(μ0/ε0) ≈ 377 Ω ≈ 120π Ω."},
+  {q:"In a good conductor, the skin depth δ (depth of penetration of electromagnetic wave) is:",choices:["δ = √(ωμσ/2)","δ = √(2/ωμσ) — decreases with higher frequency and conductivity","δ = ωμ/σ","δ = 2/(ωμσ)"],correct:1,exp:"Skin depth δ = √(2/ωμσ). At high frequencies, EM fields penetrate only a thin surface layer."},
+  {q:"The Poynting vector S = E × H represents:",choices:["The stored magnetic energy density","The instantaneous power flow density (W/m²) — direction and magnitude of EM power flow","The force per unit charge","The displacement current"],correct:1},
+  {q:"For a transmission line, the characteristic impedance Z0 in terms of distributed L and C per unit length is:",choices:["Z0 = L·C","Z0 = √(L/C)","Z0 = C/L","Z0 = 1/(L·C)"],correct:1},
+  {q:"The reflection coefficient Γ at a transmission line load ZL (line impedance Z0) is:",choices:["Γ = (Z0 − ZL)/(Z0 + ZL)","Γ = (ZL − Z0)/(ZL + Z0)","Γ = ZL·Z0/(ZL + Z0)","Γ = Z0/ZL"],correct:1,exp:"Γ = (ZL − Z0)/(ZL + Z0). No reflection when ZL = Z0 (matched load)."},
+  {q:"The Standing Wave Ratio (SWR) is defined as:",choices:["SWR = (1−|Γ|)/(1+|Γ|)","SWR = (1+|Γ|)/(1−|Γ|)","SWR = |Γ|²","SWR = 2|Γ|"],correct:1,exp:"SWR = (1+|Γ|)/(1−|Γ|). SWR=1 means perfect match; SWR=∞ means total reflection."},
+  {q:"A quarter-wave transformer (λ/4 section) with impedance Z0 is used to match a load ZL to a source. The input impedance Zin is:",choices:["Zin = Z0·ZL","Zin = Z0²/ZL","Zin = ZL/Z0","Zin = Z0 + ZL"],correct:1,exp:"For a λ/4 transformer: Zin = Z0²/ZL. Choose Z0 = √(Zsource·ZL) for matching."},
+  {q:"When a transmission line is terminated with a SHORT CIRCUIT (ZL = 0), the reflection coefficient Γ is:",choices:["Γ = 0","Γ = +1","Γ = −1 (total reflection with phase reversal)","Γ = j"],correct:2,exp:"Γ = (0 − Z0)/(0 + Z0) = −1. Total reflection with 180° phase reversal."},
+  {q:"When a transmission line is terminated with an OPEN CIRCUIT (ZL = ∞), the reflection coefficient Γ is:",choices:["Γ = 0","Γ = −1","Γ = +1 (total reflection, no phase reversal)","Γ = j"],correct:2,exp:"Γ = (∞ − Z0)/(∞ + Z0) → 1. Total reflection with no phase reversal."},
+  {q:"A plane wave with E = 377 V/m propagates in free space (η0 = 377 Ω). The magnetic field magnitude H is:",choices:["H = 377 A/m","H = 1 A/m (since H = E/η0 = 377/377)","H = 0.5 A/m","H = 142,129 A/m"],correct:1,exp:"H = E/η0 = 377/377 = 1 A/m."},
+  {q:"A signal at frequency f = 1 GHz propagates in free space. The wavelength λ is:",choices:["λ = 30 cm","λ = 3 cm","λ = 3 m","λ = 30 m"],correct:0,exp:"λ = c/f = 3×10⁸/10⁹ = 0.3 m = 30 cm."},
+  {q:"Linear polarization of a plane wave means:",choices:["The E-field rotates in a circle as the wave propagates","The E-field oscillates along a single fixed direction in the plane transverse to propagation","The E-field has only a z-component","The wave carries no power"],correct:1},
+  {q:"Snell's Law for refraction at a boundary between media with refractive indices n1 and n2 is:",choices:["n1·cos(θ1) = n2·cos(θ2)","n1·sin(θ1) = n2·sin(θ2) — angles measured from normal to boundary","n1·θ1 = n2·θ2","sin(θ1)/n1 = sin(θ2)/n2"],correct:1},
+  {q:"Total Internal Reflection (TIR) occurs when:",choices:["The wave travels from a less dense medium to denser medium","The wave travels from a denser medium to a less dense medium at an angle of incidence exceeding the critical angle θc = arcsin(n2/n1)","The reflection coefficient Γ = 0","The wave is at normal incidence"],correct:1}
+];
+let bx=[],tt=0,cr=0,lx=-1,dn=false,ci=0;
+function ld(){const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);bx=d.bx||CARDS.map(()=>0);tt=d.tt||0;cr=d.cr||0;}else bx=CARDS.map(()=>0);}
+function sv(){localStorage.setItem(SK,JSON.stringify({bx,tt,cr}));}
+function pk(){const w=CARDS.map((_,i)=>Math.max(1,(MB+1)-bx[i]));const t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0){if(i===lx&&CARDS.length>1)return pk();return i;}}return 0;}
+function st(){const p=tt?Math.round(cr/tt*100):0;const m=bx.filter(b=>b>=MB).length;document.getElementById('stats').innerHTML=`<div class="sb"><div class="v">${CARDS.length}</div><div class="l">Cards</div></div><div class="sb"><div class="v">${tt}</div><div class="l">Done</div></div><div class="sb"><div class="v">${p}%</div><div class="l">Score</div></div><div class="sb"><div class="v">${m}</div><div class="l">Mastered</div></div>`;}
+function pl(i){const L=['New','L1','L2','L3','L4','Done'];document.getElementById('boxes').innerHTML=L.map((l,j)=>`<span class="pill${bx[i]===j?' on':''}">${l}</span>`).join('');}
+function rnd(){dn=false;ci=pk();lx=ci;const c=CARDS[ci];document.getElementById('cn').textContent=`Card ${ci+1} of ${CARDS.length} · Box ${bx[ci]}/${MB}`;document.getElementById('q').textContent=c.q;const ex=document.getElementById('exp');ex.textContent=c.exp||'';ex.className='exp';document.getElementById('nxt').style.display='none';const ch=document.getElementById('choices');ch.innerHTML='';c.choices.forEach((t,i)=>{const d=document.createElement('div');d.className='ch';d.textContent=String.fromCharCode(65+i)+'. '+t;d.addEventListener('click',()=>ans(i));ch.appendChild(d);});pl(ci);st();}
+function ans(s){if(dn)return;dn=true;const c=CARDS[ci];document.querySelectorAll('.ch').forEach((el,i)=>{el.classList.add('disabled');if(i===c.correct)el.classList.add('correct');else if(i===s)el.classList.add('wrong');});tt++;if(s===c.correct){cr++;bx[ci]=Math.min(MB,bx[ci]+1);}else bx[ci]=0;sv();document.getElementById('exp').classList.add('show');document.getElementById('nxt').style.display='flex';pl(ci);st();}
+document.getElementById('nxt').addEventListener('click',rnd);
+document.getElementById('rst').addEventListener('click',()=>{if(confirm('Reset all progress?')){localStorage.removeItem(SK);ld();rnd();}});
+ld();rnd();
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Circuits — Flashcards</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--accent:#38bdf8;--good:#34d399;--bad:#f87171;--text:#e2e8f0;--muted:#94a3b8;--border:#334155}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;padding:10px 10px 40px}
+.back{display:flex;align-items:center;color:var(--accent);text-decoration:none;font-size:.9rem;min-height:44px;padding:8px 0;margin-bottom:4px}
+h1{text-align:center;color:var(--accent);font-size:1.1rem;font-weight:700;margin-bottom:12px;line-height:1.35;padding:0 4px}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.sb{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 12px;text-align:center;min-width:62px}
+.sb .v{font-size:1.25rem;font-weight:700;color:var(--accent)}
+.sb .l{font-size:.62rem;color:var(--muted);text-transform:uppercase}
+.fc{background:var(--card);border:1px solid var(--border);border-radius:12px;max-width:700px;margin:0 auto 12px;padding:15px}
+.cn{font-size:.7rem;color:var(--muted);margin-bottom:8px}
+.q{font-size:1rem;line-height:1.6;margin-bottom:15px}
+.choices{display:flex;flex-direction:column;gap:10px}
+.ch{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:13px 13px;cursor:pointer;font-size:1rem;line-height:1.45;touch-action:manipulation;user-select:none;min-height:44px;display:flex;align-items:center}
+.ch:active:not(.disabled){border-color:var(--accent);background:#162a38}
+.ch.correct{border-color:var(--good);background:#0d2e20;color:var(--good)}
+.ch.wrong{border-color:var(--bad);background:#2e0d0d;color:var(--bad)}
+.ch.disabled{cursor:default}
+.exp{margin-top:13px;padding:11px;background:#0d1f35;border-left:3px solid var(--accent);border-radius:6px;font-size:.88rem;line-height:1.6;color:var(--muted);display:none}
+.exp.show{display:block}
+.boxes{display:flex;gap:5px;justify-content:center;margin-top:11px;flex-wrap:wrap}
+.pill{padding:3px 9px;border-radius:12px;font-size:.68rem;border:1px solid var(--border);color:var(--muted)}
+.pill.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+.btns{display:flex;gap:10px;justify-content:center;margin-top:13px}
+button{padding:12px 22px;border:none;border-radius:10px;cursor:pointer;font-size:1rem;font-weight:600;min-height:48px;touch-action:manipulation}
+#nxt{background:var(--accent);color:#0f172a;display:none;flex:1;max-width:180px}
+#rst{background:var(--border);color:var(--text)}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">‹ All Subjects</a>
+<h1>Circuits — Flashcards (MCQ)</h1>
+<div class="stats" id="stats"></div>
+<div class="fc">
+  <div class="cn" id="cn"></div>
+  <div class="q" id="q"></div>
+  <div class="choices" id="choices"></div>
+  <div class="exp" id="exp"></div>
+  <div class="boxes" id="boxes"></div>
+</div>
+<div class="btns">
+  <button id="nxt">Next →</button>
+  <button id="rst">Reset</button>
+</div>
+<script>
+const SK="circuits_mobile_v1";const MB=5;
+const CARDS=[
+  {q:"Given charge q(t) = 6t² + 10 [C], find the current i(t).",choices:["2t³ + 10t","12t","12t² + 10t","12t + 10"],correct:1,exp:"i(t) = dq/dt = d/dt(6t²+10) = 12t"},
+  {q:"Given charge q(t) = 4 sin(2t) [C], find the current i(t).",choices:["-8cos(2t)","8cos(2t)","4cos(2t)","None of the answers"],correct:1,exp:"i(t) = dq/dt = 4 × 2 × cos(2t) = 8cos(2t)"},
+  {q:"A copper wire: V = 0.25 V, I = 5 A, area = 1 mm², ρ = 1.68×10⁻⁸ Ω·m. What is the length?",choices:["1.5 m","3.0 m","6.0 m","12.0 m"],correct:1,exp:"R = V/I = 0.05 Ω. L = R·A/ρ = (0.05 × 1e-6)/1.68e-8 ≈ 3.0 m"},
+  {q:"In Ohm's Law, the current I is ____ proportional to the voltage V.",choices:["Inversely","Exponentially","Directly","None"],correct:2},
+  {q:"In Ohm's Law, the current I is ____ proportional to the resistance R.",choices:["None","Directly","Exponentially","Inversely"],correct:3},
+  {q:"For two cylindrical conductors from the same material with the same cross-sectional area:",choices:["The longer conductor has the higher resistance","Both have the same resistance regardless of length","None of the other answers","The longer conductor has the lower resistance"],correct:0,exp:"R = ρL/A, so resistance increases with length."},
+  {q:"True or False: Resistance of a conductor increases when cross-sectional area increases.",choices:["True","False"],correct:1,exp:"R = ρL/A — resistance is inversely proportional to area, so it decreases as area increases."},
+  {q:"True or False: As the length of a material increases, its conductance also increases.",choices:["True","False"],correct:1,exp:"Conductance G = 1/R = A/(ρL). As length increases, conductance decreases."},
+  {q:"Which statement about a resistor is correct?",choices:["A resistor cannot generate energy.","A resistor can generate energy.","A resistor can supply power.","A resistor is an active element."],correct:0,exp:"A resistor is a passive element — it can only absorb/dissipate power, not generate it."},
+  {q:"Wheatstone bridge: R1 = 10kΩ, R2 = 20kΩ, R3 = 40kΩ. At balance, Rx = R2·R3/R1. What is Rx?",choices:["80 kΩ","40 kΩ","10 kΩ","5 kΩ"],correct:0,exp:"Rx = (20k × 40k) / 10k = 80 kΩ"},
+  {q:"Nodal analysis employs the method of:",choices:["Both KCL and KVL","KCL, KVL and Ohm's Law","KVL and Ohm's Law","KCL and Ohm's Law"],correct:3},
+  {q:"Mesh analysis employs the method of:",choices:["Both KCL and KVL","KCL, KVL and Ohm's Law","KVL and Ohm's Law","KCL and Ohm's Law"],correct:2},
+  {q:"True or False: Nodal analysis involves systematically applying KCL to the nodes.",choices:["True","False"],correct:0},
+  {q:"True or False: Mesh analysis involves systematically applying KCL to the meshes.",choices:["True","False"],correct:1,exp:"Mesh analysis applies KVL (not KCL) around each mesh."},
+  {q:"If there are 10 nodes in a circuit, how many independent equations do we get using nodal analysis?",choices:["9","Insufficient information","10","11"],correct:0,exp:"Number of equations = Number of nodes − 1 (one node is the reference)."},
+  {q:"True or False: In mesh current analysis, the number of mesh equations equals the number of meshes.",choices:["True","False"],correct:0},
+  {q:"True or False: The mesh method can be applied to circuits with any number of loops.",choices:["True","False"],correct:0},
+  {q:"In nodal analysis, how many nodes are taken as reference nodes?",choices:["2","0","1","Cannot be determined"],correct:2},
+  {q:"In source transformation, the resistance value after transformation:",choices:["Changed to reciprocal","Doubled","Remains the same","Removed"],correct:2},
+  {q:"A voltage source without series resistance can be transformed into a current source by:",choices:["Adding resistance manually","It is not possible","Using Ohm's law only","Doubling voltage"],correct:1},
+  {q:"After transforming a current source to a voltage source, the resistance becomes:",choices:["Parallel","Short circuit","Series","Removed"],correct:2},
+  {q:"A voltage source of 12 V in series with a 4 Ω resistor is transformed into a current source of:",choices:["2 A","3 A","4 A","48 A"],correct:1,exp:"I = V/R = 12/4 = 3 A, in parallel with the 4Ω resistor."},
+  {q:"A current source of 5 A in parallel with a 2 Ω resistor is equivalent to a voltage source of:",choices:["2.5 V","5 V","7 V","10 V"],correct:3,exp:"V = I×R = 5×2 = 10 V, in series with the 2Ω resistor."},
+  {q:"Source transformation is valid only for:",choices:["Linear circuits","Nonlinear circuits","AC circuits only","Circuits with capacitors only"],correct:0},
+  {q:"The main purpose of source transformation is to:",choices:["Increase power","Simplify circuit analysis","Change AC to DC","Reduce resistance"],correct:1},
+  {q:"Rth = [3Ω ∥ 6Ω] + 6Ω. What is the Thevenin resistance Rth?",choices:["8 Ω","2 Ω","4 Ω","12 Ω"],correct:0,exp:"3∥6 = 2Ω, then Rth = 2 + 6 = 8Ω"},
+  {q:"For the Thevenin circuit (3Ω, 6Ω voltage divider, 3A source), Vth = ?",choices:["8 V","2 V","4 V","12 V"],correct:1},
+  {q:"Given Rth = 8 Ω, for maximum power transfer, the load resistance RL should be:",choices:["8 Ω","2 Ω","4 Ω","12 Ω"],correct:0,exp:"For maximum power transfer, RL = Rth."},
+  {q:"Vth = 2 V and Rth = 8 Ω. Maximum power Pmax = Vth²/(4Rth) equals:",choices:["0.5 W","0.25 W","0.125 W","2 W"],correct:2,exp:"Pmax = (2)² / (4×8) = 4/32 = 0.125 W"},
+  {q:"Vth = 60 V and Rth = 5 Ω. Pmax = Vth²/(4Rth) equals:",choices:["50 W","250 W","150 W","180 W"],correct:3,exp:"Pmax = (60)² / (4×5) = 3600/20 = 180 W"},
+  {q:"4 A source in parallel with RN = 5 Ω (Vth = 20 V, Rth = 5 Ω). Pmax equals:",choices:["50 W","20 W","150 W","180 W"],correct:1,exp:"Pmax = (20)² / (4×5) = 400/20 = 20 W"},
+  {q:"Vth = 40 V and IN = 10 A. The Thevenin resistance Rth = Vth/IN equals:",choices:["8 Ω","2 Ω","4 Ω","12 Ω"],correct:2,exp:"Rth = 40/10 = 4Ω"},
+  {q:"An Ideal Independent Voltage Source (IVS) maintains:",choices:["Constant current regardless of load","Constant voltage regardless of current","Both constant current and voltage","Neither is defined"],correct:1},
+  {q:"For an IVS, the current through it is:",choices:["Always fixed","Determined by the external circuit","Always zero","Equal to the voltage"],correct:1},
+  {q:"An Ideal Independent Current Source (ICS) maintains:",choices:["Constant voltage regardless of current","Constant current regardless of voltage","Both constant","No defined current"],correct:1},
+  {q:"For an ICS, the voltage across it is:",choices:["Always zero","Determined by the external circuit","Equal to the source current","Always maximum"],correct:1},
+  {q:"True or False: For an IVS, the current can be calculated using only the source voltage.",choices:["True","False"],correct:1,exp:"The current through an IVS depends on the external circuit."},
+  {q:"True or False: An IVS provides the same voltage regardless of the current through it.",choices:["True","False"],correct:0},
+  {q:"True or False: For an ICS, the voltage across it can be calculated using only the source current.",choices:["True","False"],correct:1,exp:"The voltage across an ICS depends on the external circuit."},
+  {q:"True or False: An ICS always provides the same current regardless of the voltage across it.",choices:["True","False"],correct:0},
+  {q:"True or False: The IVS is represented on a V-I characteristic by a horizontal line.",choices:["True","False"],correct:0,exp:"Constant V for any I → horizontal line on the V-I plane."},
+  {q:"True or False: The ICS is represented on a V-I characteristic by a vertical line.",choices:["True","False"],correct:0,exp:"Constant I for any V → vertical line on the V-I plane."},
+  {q:"i1 = V/R = 12/4. The value of i1 is:",choices:["1.2 A","0 A","0.92 A","3 A"],correct:3,exp:"i1 = 12/4 = 3 A"},
+  {q:"Voltage divider: 12V source across 4Ω and 6Ω in series. Vx = 12×6/(4+6) equals:",choices:["8 V","0 V","7.2 V","6 V"],correct:2,exp:"Vx = 12 × 6/10 = 7.2 V"},
+  {q:"Parallel RLC with R = 2 kΩ, C = 4 µF. Neper frequency α = 1/(2RC) equals:",choices:["200 rad/s","62.5 Hz","200 Hz","62.5 rad/s"],correct:3,exp:"α = 1/(2 × 2000 × 4e-6) = 1/(0.016) = 62.5 rad/s"},
+  {q:"Series RLC with L = 3 mH, C = 4 µF. Resonant frequency ω0 = 1/√(LC) equals:",choices:["1050 rad/s","9000 Hz","9129 rad/s","62.5 rad/s"],correct:2,exp:"ω0 = 1/√(3e-3 × 4e-6) ≈ 9128.7 rad/s"},
+  {q:"Overdamped roots of a second-order RLC circuit's natural response are:",choices:["Complex conjugate","Real and distinct","Imaginary","Real and repeated"],correct:1},
+  {q:"Underdamped roots of a second-order RLC circuit's natural response are:",choices:["Complex conjugate","Real and distinct","Imaginary","Real and repeated"],correct:0},
+  {q:"Which parameter comparison determines overdamped, underdamped, or critically damped?",choices:["R and L","α and ω₀","C and L","Initial conditions"],correct:1,exp:"Compare the Neper frequency α with the resonant frequency ω₀."},
+  {q:"The characteristic equation of a parallel RLC circuit's natural response is:",choices:["s² + RCs + LC = 0","s² + (1/RC)s + 1/LC = 0","s² + LCs + R = 0","s² + (R/L)s + 1/LC = 0"],correct:1},
+  {q:"H(s) = 4s² / (s² + 12s + 100) — what type of filter is this?",choices:["Low pass","High pass","Band pass","Band reject"],correct:1,exp:"The numerator has the highest power of s (s²) → high pass filter, ω₀ = √100 = 10 rad/s."},
+  {q:"H(s) = (7/2)s² / (s² + 500s + 2.5×10⁶) — what type of filter?",choices:["Low pass","High pass","Band pass","Band reject"],correct:1,exp:"Numerator is s² (highest order) → high pass filter."},
+  {q:"Vout/Vin = 16 / (s² + 40s + 16) — what type of filter?",choices:["Low pass","High pass","Band pass","Band reject"],correct:0,exp:"Numerator is a constant (s⁰ term) → low pass filter, ω₀ = √16 = 4 rad/s."},
+  {q:"Band-pass filter H(s) = 2s / (s² + 2s + 256). The peak frequency ωm equals:",choices:["8 rad/s","16 rad/s","2 rad/s","256 rad/s"],correct:1,exp:"ωm = ωp = √256 = 16 rad/s"},
+  {q:"For the same band-pass filter H(s) = 2s / (s² + 2s + 256), the bandwidth BW equals:",choices:["1 rad/s","2 rad/s","8 rad/s","16 rad/s"],correct:1,exp:"BW is the coefficient of s in the denominator → BW = 2 rad/s"},
+  {q:"For the same band-pass filter, the quality factor Qp = ωp / BW equals:",choices:["2","4","8","16"],correct:2,exp:"Qp = 16/2 = 8"}
+];
+let bx=[],tt=0,cr=0,lx=-1,dn=false,ci=0;
+function ld(){const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);bx=d.bx||CARDS.map(()=>0);tt=d.tt||0;cr=d.cr||0;}else bx=CARDS.map(()=>0);}
+function sv(){localStorage.setItem(SK,JSON.stringify({bx,tt,cr}));}
+function pk(){const w=CARDS.map((_,i)=>Math.max(1,(MB+1)-bx[i]));const t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0){if(i===lx&&CARDS.length>1)return pk();return i;}}return 0;}
+function st(){const p=tt?Math.round(cr/tt*100):0;const m=bx.filter(b=>b>=MB).length;document.getElementById('stats').innerHTML=`<div class="sb"><div class="v">${CARDS.length}</div><div class="l">Cards</div></div><div class="sb"><div class="v">${tt}</div><div class="l">Done</div></div><div class="sb"><div class="v">${p}%</div><div class="l">Score</div></div><div class="sb"><div class="v">${m}</div><div class="l">Mastered</div></div>`;}
+function pl(i){const L=['New','L1','L2','L3','L4','Done'];document.getElementById('boxes').innerHTML=L.map((l,j)=>`<span class="pill${bx[i]===j?' on':''}">${l}</span>`).join('');}
+function rnd(){dn=false;ci=pk();lx=ci;const c=CARDS[ci];document.getElementById('cn').textContent=`Card ${ci+1} of ${CARDS.length} · Box ${bx[ci]}/${MB}`;document.getElementById('q').textContent=c.q;const ex=document.getElementById('exp');ex.textContent=c.exp||'';ex.className='exp';document.getElementById('nxt').style.display='none';const ch=document.getElementById('choices');ch.innerHTML='';c.choices.forEach((t,i)=>{const d=document.createElement('div');d.className='ch';d.textContent=String.fromCharCode(65+i)+'. '+t;d.addEventListener('click',()=>ans(i));ch.appendChild(d);});pl(ci);st();}
+function ans(s){if(dn)return;dn=true;const c=CARDS[ci];document.querySelectorAll('.ch').forEach((el,i)=>{el.classList.add('disabled');if(i===c.correct)el.classList.add('correct');else if(i===s)el.classList.add('wrong');});tt++;if(s===c.correct){cr++;bx[ci]=Math.min(MB,bx[ci]+1);}else bx[ci]=0;sv();document.getElementById('exp').classList.add('show');document.getElementById('nxt').style.display='flex';pl(ci);st();}
+document.getElementById('nxt').addEventListener('click',rnd);
+document.getElementById('rst').addEventListener('click',()=>{if(confirm('Reset all progress?')){localStorage.removeItem(SK);ld();rnd();}});
+ld();rnd();
+</script>
+</body>
+</html>

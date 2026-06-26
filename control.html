@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Control Systems — Flashcards</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--accent:#38bdf8;--good:#34d399;--bad:#f87171;--text:#e2e8f0;--muted:#94a3b8;--border:#334155}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;padding:10px 10px 40px}
+.back{display:flex;align-items:center;color:var(--accent);text-decoration:none;font-size:.9rem;min-height:44px;padding:8px 0;margin-bottom:4px}
+h1{text-align:center;color:var(--accent);font-size:1.1rem;font-weight:700;margin-bottom:12px;line-height:1.35;padding:0 4px}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.sb{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 12px;text-align:center;min-width:62px}
+.sb .v{font-size:1.25rem;font-weight:700;color:var(--accent)}
+.sb .l{font-size:.62rem;color:var(--muted);text-transform:uppercase}
+.fc{background:var(--card);border:1px solid var(--border);border-radius:12px;max-width:700px;margin:0 auto 12px;padding:15px}
+.cn{font-size:.7rem;color:var(--muted);margin-bottom:8px}
+.q{font-size:1rem;line-height:1.6;margin-bottom:15px}
+.choices{display:flex;flex-direction:column;gap:10px}
+.ch{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:13px 13px;cursor:pointer;font-size:1rem;line-height:1.45;touch-action:manipulation;user-select:none;min-height:44px;display:flex;align-items:center}
+.ch:active:not(.disabled){border-color:var(--accent);background:#162a38}
+.ch.correct{border-color:var(--good);background:#0d2e20;color:var(--good)}
+.ch.wrong{border-color:var(--bad);background:#2e0d0d;color:var(--bad)}
+.ch.disabled{cursor:default}
+.exp{margin-top:13px;padding:11px;background:#0d1f35;border-left:3px solid var(--accent);border-radius:6px;font-size:.88rem;line-height:1.6;color:var(--muted);display:none}
+.exp.show{display:block}
+.boxes{display:flex;gap:5px;justify-content:center;margin-top:11px;flex-wrap:wrap}
+.pill{padding:3px 9px;border-radius:12px;font-size:.68rem;border:1px solid var(--border);color:var(--muted)}
+.pill.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+.btns{display:flex;gap:10px;justify-content:center;margin-top:13px}
+button{padding:12px 22px;border:none;border-radius:10px;cursor:pointer;font-size:1rem;font-weight:600;min-height:48px;touch-action:manipulation}
+#nxt{background:var(--accent);color:#0f172a;display:none;flex:1;max-width:180px}
+#rst{background:var(--border);color:var(--text)}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">‹ All Subjects</a>
+<h1>Feedback Control Systems — Flashcards (MCQ)</h1>
+<div class="stats" id="stats"></div>
+<div class="fc">
+  <div class="cn" id="cn"></div>
+  <div class="q" id="q"></div>
+  <div class="choices" id="choices"></div>
+  <div class="exp" id="exp"></div>
+  <div class="boxes" id="boxes"></div>
+</div>
+<div class="btns">
+  <button id="nxt">Next →</button>
+  <button id="rst">Reset</button>
+</div>
+<script>
+const SK="control_mobile_v1";const MB=5;
+const CARDS=[
+  {q:"What is Root Locus, in control system analysis?",choices:["A frequency-domain plot of gain vs phase","A graphical method showing how closed-loop poles move in the s-plane as gain K varies from 0 to ∞","A time-domain plot of system output vs time","A table listing all open-loop zeros only"],correct:1,exp:"Root Locus is a graphical method to analyze how closed-loop poles move in the s-plane as gain K varies from 0 to ∞."},
+  {q:"True or False: The root locus is symmetrical about the real axis (X-axis) of the s-plane.",choices:["True","False"],correct:0},
+  {q:"Root locus analysis is primarily used to study:",choices:["Only the system's cost function","Stability, transient response, and the effect of gain on pole locations","Only the steady-state error","Only the Bode magnitude plot"],correct:1},
+  {q:"For G(s)H(s) = K·N(s)/D(s), 'poles' represent:",choices:["Roots of the numerator N(s)","Roots of the denominator D(s); n = number of poles","The value of K at breakaway points","The intersections with the imaginary axis"],correct:1},
+  {q:"For G(s)H(s) = K·N(s)/D(s), 'zeros' represent:",choices:["Roots of the denominator D(s)","Roots of the numerator N(s); m = number of zeros","The number of asymptotes only","The centroid location"],correct:1},
+  {q:"The characteristic equation 1 + K·G(s)H(s) = 0 can be rewritten as:",choices:["D(s) − K·N(s) = 0","D(s) + K·N(s) = 0","K·D(s) + N(s) = 0","D(s)·N(s) = K"],correct:1,exp:"1 + K·G(s)H(s) = 0  →  D(s) + K·N(s) = 0."},
+  {q:"Rule 1: The number of root locus branches equals:",choices:["The number of asymptotes","The number of open-loop zeros (m)","The number of closed-loop poles (n)","The centroid value"],correct:2},
+  {q:"Rule 2: Where does the root locus START and END?",choices:["Starts at open-loop zeros (K→∞), ends at open-loop poles (K=0)","Starts at open-loop poles (K=0), ends at open-loop zeros (K→∞)","Starts and ends at the origin","Starts at the centroid"],correct:1},
+  {q:"The number of asymptotes in a root locus plot is given by:",choices:["n + m","n − m (number of poles minus number of zeros)","m − n","n × m"],correct:1},
+  {q:"The angles of asymptotes are given by:",choices:["θ = (2k+1)·180° / (n−m), k = 0,1,2,...","θ = k·90° / (n+m)","θ = 360° / n","θ = (n−m)·180°"],correct:0,exp:"Angles of asymptotes: θ = [(2k+1)·180°] / (n−m), for k = 0, 1, 2, ..."},
+  {q:"The centroid (where asymptotes intersect) is calculated as:",choices:["(Σ poles + Σ zeros) / (n+m)","(Σ poles − Σ zeros) / (n − m)","(Σ zeros − Σ poles) / (n + m)","n − m"],correct:1,exp:"Centroid σ = (Σ poles − Σ zeros) / (n − m)."},
+  {q:"Real-Axis Rule: A test point on the real axis lies on the root locus if:",choices:["The number of poles and zeros to its LEFT is even","The number of poles and zeros to its RIGHT is odd","There are no poles or zeros on the real axis","The point is exactly at the centroid"],correct:1},
+  {q:"Breakaway and break-in points are found by:",choices:["Setting K = |D(s)/N(s)| and solving dK/ds = 0, keeping only real solutions on the root locus","Setting D(s) = 0 only","Taking the second derivative of G(s)H(s)","Setting the centroid equal to zero"],correct:0},
+  {q:"The angle of departure from a complex pole is calculated as:",choices:["180° − (sum of angles from other poles) + (sum of angles from zeros)","360° − (sum of angles from zeros)","(sum of angles from poles) / n","180° + (sum of angles to zeros only)"],correct:0},
+  {q:"To find where the root locus crosses the imaginary (jω) axis, which method is used?",choices:["Bode plot magnitude criterion","Routh-Hurwitz criterion — to determine K at marginal stability and oscillation frequency","Nyquist encirclement count only","Final value theorem"],correct:1},
+  {q:"A control system is STABLE if:",choices:["All closed-loop poles are in the right half-plane","All closed-loop poles are in the left half-plane (LHP)","All poles lie on the imaginary axis","There are more zeros than poles"],correct:1},
+  {q:"If a root locus branch crosses into the right half-plane (RHP) as K increases, the system becomes:",choices:["More stable","Marginally stable","Unstable","Unaffected"],correct:2},
+  {q:"If closed-loop poles lie exactly on the imaginary (jω) axis, the system is:",choices:["Unstable","Marginally stable","Always stable for any K","Non-minimum phase"],correct:1},
+  {q:"Poles located FAR LEFT in the s-plane (far into the LHP) result in:",choices:["Slow response, less damping","Fast response, more damping","Unstable, oscillatory response","No effect on response speed"],correct:1},
+  {q:"Poles located NEAR the imaginary axis result in:",choices:["Fast response","Slow response","Instantaneous response","Undefined response"],correct:1},
+  {q:"Complex conjugate poles produce what type of time-domain response?",choices:["Purely exponential decay (no oscillation)","Oscillatory response","Constant (step) response only","Infinite response"],correct:1},
+  {q:"A Minimum Phase System is defined as a system where:",choices:["At least one zero is in the right half-plane (RHP)","All poles AND all zeros are located in the Left Half Plane (LHP)","There are no zeros at all","All poles are on the imaginary axis"],correct:1},
+  {q:"Which is a characteristic of a Minimum Phase System?",choices:["Slower response, larger overshoot, smaller phase margin","Fastest possible response, smaller overshoot, larger phase margin, easier to design/compensate","Output initially moves in the wrong direction","Cannot be stable"],correct:1},
+  {q:"A Non-Minimum Phase System is defined by having:",choices:["All poles and zeros in the LHP","At least one zero in the Right Half Plane (RHP)","No zeros at all","All poles in the RHP only"],correct:1},
+  {q:"For a Non-Minimum Phase System, when the input is increased, the output:",choices:["Increases immediately","Decreases first, then increases","Stays constant","Oscillates indefinitely with no decay"],correct:1,exp:"In a non-minimum phase system, increasing the input causes the output to initially move in the wrong direction before increasing — characteristic of RHP zeros."},
+  {q:"Compared to a minimum phase system, a non-minimum phase system generally has:",choices:["Faster response and smaller overshoot","Slower response, larger overshoot, smaller phase margin, and is more difficult to control/stabilize","No difference in control difficulty","A larger phase margin"],correct:1}
+];
+let bx=[],tt=0,cr=0,lx=-1,dn=false,ci=0;
+function ld(){const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);bx=d.bx||CARDS.map(()=>0);tt=d.tt||0;cr=d.cr||0;}else bx=CARDS.map(()=>0);}
+function sv(){localStorage.setItem(SK,JSON.stringify({bx,tt,cr}));}
+function pk(){const w=CARDS.map((_,i)=>Math.max(1,(MB+1)-bx[i]));const t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0){if(i===lx&&CARDS.length>1)return pk();return i;}}return 0;}
+function st(){const p=tt?Math.round(cr/tt*100):0;const m=bx.filter(b=>b>=MB).length;document.getElementById('stats').innerHTML=`<div class="sb"><div class="v">${CARDS.length}</div><div class="l">Cards</div></div><div class="sb"><div class="v">${tt}</div><div class="l">Done</div></div><div class="sb"><div class="v">${p}%</div><div class="l">Score</div></div><div class="sb"><div class="v">${m}</div><div class="l">Mastered</div></div>`;}
+function pl(i){const L=['New','L1','L2','L3','L4','Done'];document.getElementById('boxes').innerHTML=L.map((l,j)=>`<span class="pill${bx[i]===j?' on':''}">${l}</span>`).join('');}
+function rnd(){dn=false;ci=pk();lx=ci;const c=CARDS[ci];document.getElementById('cn').textContent=`Card ${ci+1} of ${CARDS.length} · Box ${bx[ci]}/${MB}`;document.getElementById('q').textContent=c.q;const ex=document.getElementById('exp');ex.textContent=c.exp||'';ex.className='exp';document.getElementById('nxt').style.display='none';const ch=document.getElementById('choices');ch.innerHTML='';c.choices.forEach((t,i)=>{const d=document.createElement('div');d.className='ch';d.textContent=String.fromCharCode(65+i)+'. '+t;d.addEventListener('click',()=>ans(i));ch.appendChild(d);});pl(ci);st();}
+function ans(s){if(dn)return;dn=true;const c=CARDS[ci];document.querySelectorAll('.ch').forEach((el,i)=>{el.classList.add('disabled');if(i===c.correct)el.classList.add('correct');else if(i===s)el.classList.add('wrong');});tt++;if(s===c.correct){cr++;bx[ci]=Math.min(MB,bx[ci]+1);}else bx[ci]=0;sv();document.getElementById('exp').classList.add('show');document.getElementById('nxt').style.display='flex';pl(ci);st();}
+document.getElementById('nxt').addEventListener('click',rnd);
+document.getElementById('rst').addEventListener('click',()=>{if(confirm('Reset all progress?')){localStorage.removeItem(SK);ld();rnd();}});
+ld();rnd();
+</script>
+</body>
+</html>
